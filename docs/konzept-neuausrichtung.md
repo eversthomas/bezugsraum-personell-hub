@@ -179,7 +179,7 @@ Erledigt eine Aufgabe, die als `next_task_id` hängt, verschwindet sie aus „Ha
 
 Einstellungen, Vorschlag: Ruheschwelle 7, 14, 30 oder 60 Tage, Standard 14. Aufgabengrenze 5, 8 oder 12, Standard 8. Horizont des nächsten Termins 12, 36 oder 72 Stunden, Standard 36. Block „Code“ ein oder aus, Standard ein. Alles andere ist bewusst nicht einstellbar, damit der Leitstand nicht selbst zur Pflege wird.
 
-Die Sieben-Tage-Liste des heutigen Leitstands entfällt. Der heutige Tag bleibt im Block „Jetzt“, der Rest des Tages auf einer Zeile. Andere Tage und das Raster liegen auf der Kalenderseite. Die Kopfzeile mit Uhr, Datum und Kalenderwoche bleibt auf jeder angemeldeten Seite. Die Ruheschwelle von 14 Tagen für aktive Projekte ist der Vorschlag in den Einstellungen und war nicht eigens bestätigt.
+Die Sieben-Tage-Liste des heutigen Leitstands entfällt. Der heutige Tag bleibt im Block „Jetzt“, der Rest des Tages auf einer Zeile. Andere Tage und das Raster liegen auf der Kalenderseite. Uhr, Datum und Kalenderwoche stehen oben in der Kontextspalte. Ist die Spalte eingeklappt, zeigt die Kopfzeile rechts eine kompakte Zeile, zum Beispiel „Mi 2. Dez · KW 49 · 09:40“. Diese Angabe bleibt auf jeder angemeldeten Seite sichtbar. Die Ruheschwelle von 14 Tagen für aktive Projekte ist der Vorschlag in den Einstellungen und war nicht eigens bestätigt.
 
 ## GitHub
 
@@ -270,7 +270,11 @@ Auf dem Handy trägt dasselbe Menü. Eine untere Tab-Leiste kommt nicht dazu. De
 
 ## Kalender in der neuen Struktur
 
-ADR 0008 bleibt gültig. Der Kalender ist eine eigene Seite mit der vollen Fläche. Der Leitstand enthält den heutigen Tag als Block „Jetzt“: laufender Termin, nächster Termin, die übrigen Termine von heute auf einer Zeile. Keine Woche, keine Agenda, kein Stundenraster. Eine feste Seitenspalte mit dem Tagesraster ist in dieser Richtung nicht vorgesehen. Sie würde die Dichte zurückholen, von der der Leitstand getrennt wurde.
+ADR 0008 bleibt gültig. Der Kalender ist eine eigene Seite mit der vollen Fläche. Der Leitstand enthält den heutigen Tag als Block „Jetzt“: laufender Termin, nächster Termin, die übrigen Termine von heute auf einer Zeile. Keine Woche, keine Agenda und kein Stundenraster auf dem Leitstand.
+
+Rechts liegt eine einklappbare Kontextspalte. Sie zeigt einen Mini-Monat und den heutigen Tag als schlanke Liste aus Uhrzeit und Titel. In der Spalte gibt es kein Stundenraster und kein Wochenraster. Ein Klick auf einen Tag öffnet die Kalenderseite an diesem Tag. Ab 1280 px Breite ist die Spalte standardmäßig offen, darunter zu. Der gemerkte Zustand pro Gerät überschreibt diesen Standard. Die Schwelle liegt bei 1280 px, weil Icon-Leiste, Navigationsspalte und Kontextspalte zusammen etwa 600 px brauchen. Ab dieser Breite bleiben dem Inhalt rund 680 px. Bei 1100 px würde der Inhalt auf etwa 500 px schrumpfen.
+
+Uhr, Datum und Kalenderwoche stehen oben in dieser Spalte. Ist sie eingeklappt, erscheint rechts in der Kopfzeile die kompakte Zeile aus Wochentag, Datum, Kalenderwoche und Uhrzeit. Diese Angabe ist immer sichtbar.
 
 Quellen, Ansichten, Erinnerungen je Quelle, „Zeit reservieren“ und die vorgemerkten Blöcke bleiben. Personal Hub schreibt weiter in keinen Kalender.
 
@@ -343,6 +347,22 @@ Danach benutzbar: der heutige Hub, plus eine Datei, die vor dem Umbau außer Hau
 
 Technische Schuld: keine der genannten Stellen wird hier angefasst.
 
+### G. Gestaltung (M)
+
+Vor Etappe 2. Parallel zu Etappe 1 möglich, weil die Sicherung keine Vorlage trifft. Maßstab ist `docs/prototyp/gestaltung/`. Der Abgleich steht in `docs/design-abgleich.md`. Die Etappe ändert den Look der bestehenden Seiten. Sie baut den Leitstand nicht inhaltlich um. Projekte, Notizbücher, Wiedervorlage, Zuletzt und GitHub bleiben bei den Etappen 2 bis 4.
+
+Fünf Schritte, jeder für sich auslieferbar:
+
+1. Tokens. Warme Hell- und Dunkelwerte, ein dunkler Block, Radien 12 und 8 px, Schatten nur im Hellen, Schriftstufen, nichts unter 13 px.
+2. Icons. Linien-SVGs statt Buchstaben, Lizenzdatei im Projekt.
+3. Rahmen. Icon-Leiste, Navigationsspalte, Kopfzeile mit Pfad, Suche und „Festhalten“. Die Suche trifft die heutigen Notizen, Aufgaben und Inbox, gruppiert nach Art. Seiten kommen in Etappe 2 dazu. Der Schnellzugriff zieht in die Navigationsspalte. Die Karte auf dem Leitstand bleibt bis Etappe 3.
+4. Komponenten. Schwebende Karten, ruhigere Termine, Erfassung mit Mikrofon und Kamera, Inbox mit den zwei Hauptaktionen. Der Aufgabenhaken bleibt links neben dem Titel.
+5. Kontextspalte. Mini-Monat und der heutige Tag als Liste, wie im Abschnitt „Kalender in der neuen Struktur“ beschrieben.
+
+Danach benutzbar: dieselben Seiten, im neuen Look. Die Wahl zwischen der Leitstand-Anordnung „Spalte“ und „Bühne“ fällt, wenn die Schritte 1 bis 4 live sind.
+
+Schulden: Q-03 und Q-04 in Schritt 1, Q-08 in Schritt 2, Q-05 und ein Teil von Q-07 in Schritt 4. Neue CSS-Dateien, damit `views.css` nicht weiter wächst.
+
 ### 2. Notizbücher, Editor, Migration (L)
 
 Tabellen `notebooks`, `sections`, `pages`, `page_media`. Vendored Editor mit der CSP-Abnahme. Automatisches Speichern, Konflikt über `updated_at`, Offline-Entwurf im `localStorage`. Migration der Markdown-Notizen, Archivieren der alten Zeilen, `body_legacy`. Inbox legt Seiten in „Unsortiert“ an. Suche über Seitentitel, Klartext, Aufgaben und Inbox. `/export.json` enthält Seiten.
@@ -357,7 +377,7 @@ Scheitert die CSP-Abnahme, endet die Etappe mit Notizbüchern und dem Markdown-F
 
 Tabelle `projects`, Bindung des Heimat-Notizbuchs, `items.priority`, `items.project_id`. Projektliste und Projektseite mit den beiden Sätzen, Aufgaben, Entscheidungen und letzten Seiten. Leitstand nach den Regeln oben, ohne den Block „Code“. Schwellen in `settings`.
 
-Danach benutzbar: der neue Einstieg. Ruhende Projekte kommen zurück. Aufgaben haben Priorität. Der Kalender bleibt über das Menü erreichbar.
+Danach benutzbar: der neue Einstieg. Ruhende Projekte kommen zurück. Aufgaben haben Priorität. Der Kalender bleibt über das Menü erreichbar. Die Schnellzugriff-Karte auf dem Leitstand entfällt, der Schnellzugriff bleibt in der Navigationsspalte.
 
 Schulden: Q-10 für die Regelauswahl in PHPUnit. Q-01, indem der Leitstand eine eigene Vorlage und ein kleines Skript bekommt und nicht in `leitstand.js` anwächst. Q-09 an der neuen Projektgrenze zu Items und Calendar: der Leitstand spricht die Services an.
 
@@ -369,7 +389,7 @@ Danach benutzbar: ein Vibe-Coding-Projekt, dessen Stand aus dem Repo vorgeschlag
 
 ### 5. Kalender an den Rand (S)
 
-Globaler Abruf mit gemeinsamer Sperre. Vorgemerkte Blöcke in der 2- und 4-Wochen-Ansicht. Freie Zeit, Übergänge und Horizont bleiben zurückgestellt und werden in dieser Etappe nicht gebaut. Der Block „Jetzt“ stammt aus Etappe 3.
+Die sichtbare Kontextspalte entsteht in Etappe G. Diese Etappe bleibt der funktionale Rest: globaler Abruf mit gemeinsamer Sperre. Vorgemerkte Blöcke in der 2- und 4-Wochen-Ansicht. Freie Zeit, Übergänge und Horizont bleiben zurückgestellt und werden in dieser Etappe nicht gebaut. Der Block „Jetzt“ stammt aus Etappe 3.
 
 Danach benutzbar: derselbe Kalender, mit dem einen Knopf, der heute fehlt, und mit Vormerkungen in allen Ansichten, die Termine zeigen.
 
@@ -407,6 +427,8 @@ Angenommen am 2. Dezember 2026. Die ADRs 0011 bis 0016 tragen den Status „ange
 11. Ein Repository hängt an höchstens einem Projekt.
 
 Dazu entschieden: Der Status „wartet“ verlangt `review_on`. Das Feld ist mit heute plus 14 Tagen vorausgefüllt und änderbar. Ein wartendes Projekt verschwindet nicht vollständig vom Leitstand. Ein neues Notizbuch bekommt einen ersten Abschnitt. Der Block „Jetzt“ zeigt zusätzlich die übrigen Termine des heutigen Tages auf einer aufklappbaren Zeile. Der Leitstand bleibt der Dauer-Tab für den Terminüberblick.
+
+Gestaltungs-Etappe G, entschieden am 2. Dezember 2026: Die Kontextspalte wird gebaut, einklappbar, Standard offen ab 1280 px, darunter zu, Zustand pro Gerät gemerkt. Ein Tag darin öffnet die Kalenderseite an diesem Tag. Uhr, Datum und Kalenderwoche stehen oben in der Spalte und, wenn sie eingeklappt ist, kompakt rechts in der Kopfzeile. Die Suche ab Schritt 3 umfasst die heutigen Notizen, Aufgaben und Inbox. Der Schnellzugriff liegt in der Navigationsspalte. Die Anordnung des Leitstands, Spalte oder Bühne, bleibt offen, bis die Schritte 1 bis 4 live sind.
 
 Zurückgestellt, nicht gestrichen: Freie Zeit, Übergänge und Horizont. Die Entscheidung fällt nach den ersten Wochen mit dem neuen Leitstand. Der globale Abruf-Knopf kommt in Etappe 5.
 

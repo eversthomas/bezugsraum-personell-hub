@@ -187,9 +187,8 @@ body.auth {
 }
 
 .source__facts dt {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: var(--text-sm);
+    font-weight: 600;
     color: var(--muted);
 }
 
@@ -404,10 +403,10 @@ body.auth {
 .chip__warn {
     display: inline-grid;
     place-items: center;
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     font-weight: 700;
     background: var(--warn-bg);
     color: var(--warn-fg);
@@ -536,7 +535,7 @@ body.detail-open {
 
 .cal__corner--allday {
     padding: var(--space-1);
-    font-size: 0.6875rem;
+    font-size: var(--text-sm);
     color: var(--muted);
     text-align: right;
 }
@@ -593,7 +592,7 @@ body.detail-open {
     position: absolute;
     right: var(--space-2);
     transform: translateY(-50%);
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     color: var(--muted);
 }
 
@@ -1440,9 +1439,8 @@ a.chip.is-active {
 .sidebar__heading {
     margin: 0 0 var(--space-1);
     padding: 0 var(--space-2);
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: var(--text-sm);
+    font-weight: 600;
     color: var(--muted);
 }
 

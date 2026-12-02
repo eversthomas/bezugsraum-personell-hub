@@ -16,7 +16,7 @@
     <?php endif; ?>
     <title><?= e($title) ?></title>
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#16181d">
+    <meta name="theme-color" content="#1c1917">
     <link rel="icon" href="/assets/icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
     <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
