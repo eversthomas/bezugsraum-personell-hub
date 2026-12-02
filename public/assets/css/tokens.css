@@ -68,7 +68,9 @@
     --display: 2.75rem;
     --radius: 12px;
     --radius-sm: 8px;
-    --shadow: light-dark(0 14px 36px rgb(48 36 24 / 7%), 0 0 0 transparent);
+    /* Kein light-dark(): das Komma darin zerschneidet box-shadow, der Schatten fiele weg. */
+    --shadow: 0 14px 36px rgb(48 36 24 / 7%);
+    --shadow-hover: 0 18px 44px rgb(48 36 24 / 12%);
 
     --src-blue: light-dark(#2f5fad, #9db4e0);
     --src-blue-tint: light-dark(#e7eef8, #1e2838);
@@ -89,11 +91,15 @@
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
         color-scheme: dark;
+        --shadow: 0 0 0 transparent;
+        --shadow-hover: 0 0 0 transparent;
     }
 }
 
 :root[data-theme="dark"] {
     color-scheme: dark;
+    --shadow: 0 0 0 transparent;
+    --shadow-hover: 0 0 0 transparent;
 }
 
 .src-blue { --src: var(--src-blue); --src-tint: var(--src-blue-tint); }

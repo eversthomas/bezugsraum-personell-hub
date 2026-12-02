@@ -138,7 +138,15 @@ final class ItemController
             $this->media->purgeFilesForItem((int) $params['id']);
             $this->service->delete((int) $params['id']);
         } catch (\InvalidArgumentException $e) {
+            if ($request->wantsJson()) {
+                return Response::json(['error' => $e->getMessage()], 422);
+            }
+
             return $this->back('/inbox', 'error', $e->getMessage());
+        }
+
+        if ($request->wantsJson()) {
+            return Response::json(['ok' => true]);
         }
 
         return $this->back('/inbox', 'ok', 'Eintrag gelöscht.');

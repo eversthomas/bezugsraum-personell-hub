@@ -145,7 +145,7 @@ $crumbs = is_array($path ?? null) && $path !== [] ? $path : [$title];
                 <input id="q" data-search-input type="search" placeholder="Suchen" autocomplete="off">
                 <div class="searchpop" data-search-pop hidden></div>
             </form>
-            <a class="btn" href="/inbox#erfassen">Festhalten</a>
+            <button type="button" class="btn" data-capture-open aria-keyshortcuts="f" title="Festhalten (f)">Festhalten</button>
             <div class="segment" role="group" aria-label="Darstellung">
                 <button type="button" data-theme-set="auto" aria-pressed="false">Auto</button>
                 <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Hell"><?= $icon('sun') ?></button>
@@ -155,10 +155,27 @@ $crumbs = is_array($path ?? null) && $path !== [] ? $path : [$title];
 <?= $content ?>
     </div>
     <aside class="pages" data-pages-panel aria-label="Seiten"></aside>
+    <div class="scrim composer-scrim" data-composer-scrim hidden></div>
+    <form class="card composer" method="post" action="/erfassen" data-capture data-capture-stay hidden role="dialog" aria-modal="true" aria-labelledby="composer-label">
+        <p class="visually-hidden" id="composer-label">Festhalten</p>
+        <input type="hidden" name="_csrf" value="<?= e($csrf ?? '') ?>">
+        <input type="hidden" name="origin" value="text" data-capture-origin>
+        <div class="capturefield">
+            <label class="visually-hidden" for="composer-text">Text</label>
+            <textarea class="capturefield__text" id="composer-text" name="text" rows="4" maxlength="10000" placeholder="Was geht dir durch den Kopf?" required data-capture-text></textarea>
+            <div class="capturefield__tools">
+                <button type="button" class="iconbtn" data-capture-voice aria-label="Sprechen"><?= $icon('mic') ?></button>
+                <button type="button" class="iconbtn" data-capture-photo aria-label="Foto"><?= $icon('camera') ?></button>
+            </div>
+        </div>
+        <input type="file" accept="image/*" capture="environment" class="visually-hidden" tabindex="-1" aria-hidden="true" data-capture-file>
+        <p class="small muted" data-capture-status role="status"></p>
+    </form>
 </div>
 <?php else : ?>
 <?= $content ?>
 <?php endif; ?>
+<div class="toast" data-toast hidden role="status"></div>
 <script type="module" src="<?= e($assets->url('/assets/js/app.js')) ?>"></script>
 </body>
 </html>

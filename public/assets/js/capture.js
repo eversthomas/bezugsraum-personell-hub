@@ -126,11 +126,15 @@ export async function flush() {
     }
 }
 
-function report(waiting) {
+function report(waiting, form) {
     if (waiting === 0) {
-        say('Gespeichert.');
+        if (form?.hasAttribute('data-capture-stay')) {
+            form.dispatchEvent(new CustomEvent('capture-done', { bubbles: true }));
+            return;
+        }
+        say('In der Inbox.');
         const page = document.querySelector('[data-inbox-page]');
-        const field = page?.querySelector('[data-capture-text]');
+        const field = page?.querySelector('#capture-text');
         if (page && field instanceof HTMLTextAreaElement && field.value.trim() === '') {
             window.location.assign('/inbox');
         }
@@ -168,7 +172,7 @@ document.querySelectorAll('form[data-capture]').forEach((form) => {
                 return;
             }
             text.value = '';
-            report(await flush());
+            report(await flush(), form);
         } catch {
             say('Das Foto konnte nicht verarbeitet werden.');
         }
@@ -180,9 +184,17 @@ document.querySelectorAll('form[data-capture]').forEach((form) => {
         say('Mikrofon-Taste der Tastatur zum Diktieren verwenden.');
     });
 
+    text?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            form.requestSubmit();
+        }
+    });
+
     form.addEventListener('submit', async (event) => {
         const value = text.value.trim();
         if (!value) {
+            event.preventDefault();
             return;
         }
         const entry = { uuid: uuid(), text: value, origin: origin.value || 'text', at: Date.now() };
@@ -196,7 +208,7 @@ document.querySelectorAll('form[data-capture]').forEach((form) => {
         origin.value = 'text';
         text.focus();
         say('Wird gespeichert …');
-        report(await flush());
+        report(await flush(), form);
     });
 });
 

@@ -276,6 +276,13 @@ function isTimedMultiDay(event) {
     return dayKeyOf(event.startMs) !== dayKeyOf(Math.max(event.startMs, event.endMs - 1));
 }
 
+function appendSource(button, event) {
+    const name = sourceById(event.source)?.name;
+    if (name) {
+        button.append(el('span', 'ev__source', name));
+    }
+}
+
 function eventButton(e, className) {
     const src = sourceById(e.source);
     const b = el('button', `ev ${src ? src.class : 'src-neutral'} ${e.planned ? 'ev--planned' : ''} ${className}`);
@@ -350,6 +357,7 @@ function renderGrid(container) {
             const continued = !e.allDay && dayKeyOf(e.startMs) !== key;
             const label = e.allDay || continued ? e.title : `${formatTime(e.startMs)} ${e.title}`;
             b.append(el('span', 'ev__title', e.planned ? `${e.title} (vorgemerkt)` : label));
+            appendSource(b, e);
             cell.append(b);
         }
         heads.append(cell);
@@ -394,6 +402,7 @@ function renderGrid(container) {
             b.style.width = `calc(${100 - left}% - 2px)`;
             b.style.zIndex = String(2 + s.lane);
             b.append(el('span', 'ev__time tnum', formatTime(s.e.startMs)), el('span', 'ev__title', s.e.planned ? `${s.e.title} (vorgemerkt)` : s.e.title));
+            appendSource(b, s.e);
             col.append(b);
         }
         if (key === today) {
@@ -498,6 +507,7 @@ function renderMonth(container) {
             const continued = isTimedMultiDay(e) && dayKeyOf(e.startMs) !== key;
             const label = e.allDay || continued ? e.title : `${formatTime(e.startMs)} ${e.title}`;
             b.append(el('span', 'ev__title', e.planned ? `${e.title} (vorgemerkt)` : label));
+            appendSource(b, e);
             cell.append(b);
         }
         if (items.length > limit) {

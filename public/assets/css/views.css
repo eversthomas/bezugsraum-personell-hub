@@ -259,7 +259,7 @@ body.auth {
     padding: var(--space-2) 0 var(--space-2) var(--space-3);
     font-size: 0.875rem;
     border-top: 1px solid var(--line2);
-    border-left: 4px solid var(--src, var(--border));
+    border-left: 3px solid var(--src, var(--border));
 }
 
 .home-row:first-child {
@@ -295,6 +295,7 @@ body.auth {
 [data-home] .tasks {
     background: transparent;
     border: 0;
+    box-shadow: none;
 }
 
 [data-home] .task__check {
@@ -327,9 +328,10 @@ body.auth {
     gap: 2px;
     max-width: 34rem;
     padding: var(--space-3) var(--space-4);
-    background: var(--src-tint, var(--surface));
-    border: 1px solid var(--line);
-    border-left: 5px solid var(--src, var(--border));
+    background: var(--surface);
+    border: 1px solid light-dark(transparent, var(--line));
+    border-left: 3px solid var(--src, var(--border));
+    box-shadow: var(--shadow);
     border-radius: var(--radius);
 }
 
@@ -372,7 +374,7 @@ body.auth {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 var(--space-3);
     font: inherit;
     font-size: 0.875rem;
@@ -648,14 +650,15 @@ body.detail-open {
     padding: 2px var(--space-2);
     overflow: hidden;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--text-sm);
     line-height: 1.3;
     text-align: left;
     color: var(--ink);
-    background: var(--src-tint);
-    border: 0;
-    border-left: 4px solid var(--src);
-    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid light-dark(transparent, var(--line));
+    border-left: 3px solid var(--src);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
     cursor: pointer;
 }
 
@@ -704,7 +707,7 @@ body.detail-open {
 }
 
 .ev:hover {
-    filter: brightness(0.96);
+    background: var(--hover);
 }
 
 .ev.is-selected {
@@ -733,11 +736,13 @@ body.detail-open {
     white-space: nowrap;
     background: transparent;
     border: 0;
+    border-left: 3px solid var(--src);
     border-radius: 4px;
+    box-shadow: none;
 }
 
 .ev--line:hover {
-    background: var(--src-tint);
+    background: var(--hover);
 }
 
 .ev--line .ev__title {
@@ -992,7 +997,7 @@ html[data-nav="collapsed"] .shell {
 }
 
 .sidebar__collapse {
-    min-height: 36px;
+    min-height: 44px;
     font: inherit;
     font-size: 0.8125rem;
     color: var(--muted);
@@ -1132,28 +1137,8 @@ body.nav-locked {
     gap: var(--space-3);
 }
 
-.capture__text {
-    min-height: 7rem;
-    resize: vertical;
-}
-
-.capture__actions {
-    justify-content: space-between;
-}
-
-.quick .capture {
-    flex-direction: row;
-    align-items: flex-start;
-}
-
-.quick .capture__text {
-    flex: 1;
-    height: 4rem;
+.quick .capturefield__text {
     min-height: 3.5rem;
-}
-
-.quick .capture__actions {
-    flex-wrap: nowrap;
 }
 
 .quick .small {
@@ -1186,19 +1171,29 @@ body.nav-locked {
     color: var(--ink2);
 }
 
-.inbox-item__sort {
+.choice,
+.morebox {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+    align-items: center;
+}
+
+.choice__form {
+    display: contents;
+}
+
+.morebox {
+    flex-basis: 100%;
+}
+
+.morebox .input {
+    flex: 1 1 10rem;
+    width: auto;
 }
 
 .inbox-item form {
     margin: 0;
-}
-
-.inbox-item__sort .input {
-    flex: 1 1 10rem;
-    width: auto;
 }
 
 @media (max-width: 699px) {
@@ -1206,18 +1201,6 @@ body.nav-locked {
     .segment button[data-view="w2"],
     .segment button[data-view="w4"] {
         display: none;
-    }
-
-    .quick .capture {
-        flex-direction: column;
-    }
-
-    .quick .capture__actions {
-        justify-content: stretch;
-    }
-
-    .quick .capture__actions .btn {
-        flex: 1;
     }
 }
 
@@ -1276,8 +1259,9 @@ a.chip.is-active {
     padding: 0;
     list-style: none;
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: 1px solid light-dark(transparent, var(--line));
     border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
 .task {
@@ -1299,9 +1283,10 @@ a.chip.is-active {
 
 .task__check {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     font: inherit;
     font-size: 0.875rem;
@@ -1492,7 +1477,7 @@ html[data-nav="collapsed"] .sidebar__group {
 
 .source__remind .input {
     width: auto;
-    min-height: 36px;
+    min-height: 44px;
 }
 
 /* ---------- Zeit reservieren ---------- */
@@ -1528,13 +1513,13 @@ html[data-nav="collapsed"] .sidebar__group {
 .slot__title {
     flex: 1 1 8rem;
     width: auto;
-    min-height: 36px;
+    min-height: 44px;
 }
 
 .slot__target {
     flex: 0 1 9.5rem;
     width: auto;
-    min-height: 36px;
+    min-height: 44px;
 }
 
 .task .small {
@@ -1546,5 +1531,5 @@ html[data-nav="collapsed"] .sidebar__group {
     color: var(--ink2);
     background: transparent;
     border: 2px dashed var(--muted);
-    border-left-width: 4px;
+    border-left-width: 3px;
 }

@@ -117,6 +117,8 @@ final class ItemControllerTest extends DbTestCase
         self::assertStringContainsString('data-capture', $inbox->body);
         self::assertStringContainsString('data-capture-photo', $inbox->body);
         self::assertStringContainsString('data-capture-voice', $inbox->body);
+        self::assertStringContainsString('aria-label="Foto"', $inbox->body);
+        self::assertStringNotContainsString('data-confirm', $inbox->body);
         self::assertStringNotContainsString('value="share"', $inbox->body);
         self::assertStringContainsString('href="/inbox" aria-current="page"', $inbox->body);
     }
@@ -130,6 +132,9 @@ final class ItemControllerTest extends DbTestCase
         self::assertStringNotContainsString('<script>alert(1)', $inbox->body);
         self::assertStringNotContainsString('<b>fett</b>', $inbox->body);
         self::assertStringContainsString('&lt;script&gt;', $inbox->body);
+        self::assertStringContainsString('Notiz</button>', $inbox->body);
+        self::assertStringContainsString('data-more', $inbox->body);
+        self::assertStringContainsString('data-undo', $inbox->body);
 
         $id = (int) $this->db->fetchValue('SELECT id FROM items');
         $response = $this->post("/inbox/$id/einsortieren", ['type' => 'task', 'context' => 'dienstlich', 'due' => '2026-12-01']);
@@ -150,6 +155,18 @@ final class ItemControllerTest extends DbTestCase
 
         $this->post("/inbox/$id/loeschen");
         self::assertSame(0, (int) $this->db->fetchValue('SELECT COUNT(*) FROM items'));
+
+        $this->post('/api/v1/items', ['text' => 'Weg']);
+        $gone = (int) $this->db->fetchValue('SELECT id FROM items');
+        $json = $this->kernel->handle(new Request(
+            'POST',
+            "/inbox/$gone/loeschen",
+            post: ['_csrf' => $this->kernel->container()->get(Csrf::class)->token()],
+            headers: ['accept' => 'application/json'],
+            server: ['HTTPS' => 'on'],
+        ));
+        self::assertSame(200, $json->status);
+        self::assertSame(['ok' => true], json_decode($json->body, true));
         $this->post('/inbox/999/loeschen');
         self::assertStringContainsString('nicht gefunden', $this->get('/inbox')->body);
     }
