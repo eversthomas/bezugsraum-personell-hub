@@ -24,6 +24,8 @@ final class FrontControllerTest extends TestCase
         ['POST', '/einrichten/datenbank'],
         ['POST', '/einrichten/benutzer'],
         ['POST', '/einrichten/abschluss'],
+        ['GET', '/einrichten/konto'],
+        ['POST', '/einrichten/konto'],
     ];
 
     protected function setUp(): void
@@ -136,8 +138,9 @@ PHP);
         $response = $this->front('GET', '/einrichten');
 
         self::assertSame(200, $response['status']);
-        self::assertStringContainsString('storage/install-code.txt', $response['body']);
-        self::assertFileExists($this->dir . '/storage/install-code.txt');
+        self::assertStringContainsString('Systemprüfung', $response['body']);
+        self::assertStringNotContainsString('install-code.txt', $response['body']);
+        self::assertFileDoesNotExist($this->dir . '/storage/install-code.txt');
     }
 
     /** @return array{status: int, body: string} */

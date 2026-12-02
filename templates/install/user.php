@@ -2,11 +2,14 @@
 /** @var string $csrf */
 /** @var string $username */
 /** @var int $minLength */
+/** @var string $secret */
+/** @var string|null $qr */
 /** @var list<string> $errors */
 ?>
 <main class="auth-card card">
     <h1>Einrichten</h1>
-    <p class="lead">Der Datenbankzugang ist gemerkt. Eine Konfigurationsdatei gibt es noch nicht. Als Nächstes der Benutzer.</p>
+    <p class="lead">Benutzer und Authenticator-App. Der Zugang entsteht erst nach einem gültigen Code. Der Name in der App ist nur eine Bezeichnung.</p>
+    <p class="muted">Eine Konfigurationsdatei gibt es noch nicht.</p>
     <?php if ($errors !== []) : ?>
     <ul class="alert" role="alert">
         <?php foreach ($errors as $error) : ?>
@@ -14,7 +17,14 @@
         <?php endforeach; ?>
     </ul>
     <?php endif; ?>
-    <form method="post" action="/einrichten/benutzer" autocomplete="off">
+    <?php if ($qr !== null) : ?>
+    <img class="qr" src="<?= e($qr) ?>" alt="QR-Code für den zweiten Faktor" width="220" height="220">
+    <?php endif; ?>
+    <p>
+        <span class="muted">Schlüssel</span>
+        <code class="secret"><?= e($secret) ?></code>
+    </p>
+    <form method="post" action="/einrichten/konto" autocomplete="off">
         <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
         <div class="field">
             <label for="account-user">Benutzername</label>
@@ -25,6 +35,10 @@
             <input class="input" id="account-password" name="password" type="password" autocomplete="new-password" required>
             <span class="muted">Mindestens <?= e((string) $minLength) ?> Zeichen.</span>
         </div>
-        <button class="btn btn--block" type="submit">Weiter</button>
+        <div class="field">
+            <label for="totp-code">Code</label>
+            <input class="input input--code" id="totp-code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" required>
+        </div>
+        <button class="btn btn--block" type="submit">Einrichtung abschließen</button>
     </form>
 </main>

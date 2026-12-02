@@ -55,14 +55,15 @@ final class DocumentRootTest extends TestCase
 
         self::assertTrue($check->matches($this->dir, ''));
         self::assertTrue($check->matches($this->dir, $this->dir . '/public'));
-        self::assertFalse($check->matches($this->dir, $this->dir));
+        self::assertTrue($check->matches($this->dir, $this->dir));
         self::assertFalse($check->matches($this->dir, $this->dir . '/fehlt'));
     }
 
     public function testWrongDocumentRootStopsWithTheKasInstruction(): void
     {
+        $foreign = sys_get_temp_dir();
         $response = $this->app()->handle(new Request('GET', '/einrichten', server: [
-            'DOCUMENT_ROOT' => $this->dir,
+            'DOCUMENT_ROOT' => $foreign,
         ]));
 
         self::assertSame(200, $response->status);
@@ -81,8 +82,10 @@ final class DocumentRootTest extends TestCase
         ]));
 
         self::assertSame(200, $response->status);
-        self::assertStringContainsString('storage/install-code.txt', $response->body);
-        self::assertStringContainsString('<form', $response->body);
+        self::assertStringContainsString('Systemprüfung', $response->body);
+        self::assertStringContainsString('/einrichten/datenbank', $response->body);
+        self::assertStringNotContainsString('install-code.txt', $response->body);
+        self::assertFileDoesNotExist($this->dir . '/storage/install-code.txt');
     }
 
     public function testUnwritableStorageShowsNoSystemCheckBeforeTheCode(): void
@@ -92,20 +95,22 @@ final class DocumentRootTest extends TestCase
         $response = $this->app()->handle(new Request('GET', '/einrichten'));
 
         self::assertSame(200, $response->status);
-        self::assertStringContainsString('Die Einrichtung ist gerade nicht möglich.', $response->body);
-        self::assertStringNotContainsString('Systemprüfung', $response->body);
-        self::assertStringNotContainsString('Erweiterung', $response->body);
-        self::assertStringNotContainsString('PHP ist', $response->body);
+        self::assertStringContainsString('Systemprüfung', $response->body);
+        self::assertStringContainsString('nicht beschreibbar', $response->body);
+        self::assertStringNotContainsString('/einrichten/datenbank', $response->body);
         self::assertStringNotContainsString('install-code.txt', $response->body);
-        self::assertStringNotContainsString('<form', $response->body);
     }
 
     public function testDeniedHtaccessExistsForEverySecretDirectory(): void
     {
         $root = dirname(__DIR__, 2);
-        foreach (['.htaccess', 'config/.htaccess', 'storage/.htaccess', 'bin/.htaccess', 'migrations/.htaccess', 'src/.htaccess', 'templates/.htaccess'] as $path) {
+        foreach (['.htaccess', 'config/.htaccess', 'storage/.htaccess', 'bin/.htaccess', 'migrations/.htaccess', 'src/.htaccess', 'templates/.htaccess', 'vendor/.htaccess', 'tests/.htaccess', 'docs/.htaccess'] as $path) {
             self::assertStringContainsString('Require all denied', (string) file_get_contents($root . '/' . $path), $path);
         }
+        $rootAccess = (string) file_get_contents($root . '/.htaccess');
+        self::assertStringContainsString('RedirectMatch 403', $rootAccess);
+        self::assertStringContainsString('(?i)(^|/)\\.', $rootAccess);
+        self::assertStringContainsString('<FilesMatch "^\.">', $rootAccess);
         self::assertFileDoesNotExist($root . '/.github/workflows/release.yml');
         $workflow = (string) file_get_contents($root . '/.github/workflows/ci.yml');
         self::assertStringContainsString('tags:', $workflow);

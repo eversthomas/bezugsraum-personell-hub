@@ -1,5 +1,7 @@
 # Bericht zum Entwicklungsstand
 
+Historisches Dokument vom 5. November 2026. Der aktuelle Stand steht in [stand-2026-12-02.md](stand-2026-12-02.md). Der Text darunter ist unverändert.
+
 Stand: 5. November 2026, Branch `master` (Commit `e979a2c`), Arbeitsverzeichnis mit einer fremden, uncommitteten Änderung an `docs/uebergabe.md` (Abschnitt „Rückmeldungen aus dem Probebetrieb“, nicht von dieser Prüfung).
 
 Methode: Werkzeuge ausgeführt, Rauchtest mit dem eingebauten PHP-Server, Code gelesen (Kern, Auth, Kalender-Abruf, Medien, Push, Templates, CSS, JS). Nicht jede Datei wurde vollständig gelesen. Aussagen sind mit Fundstelle belegt; Vermutungen sind als solche gekennzeichnet. `config/config.php`, `config/keys/` und `storage/` wurden nicht geöffnet.

@@ -1,2 +1,37 @@
-# Liegt der Dokumentenstamm versehentlich auf dem Projektordner, nichts ausliefern.
-Require all denied
+# Dokumentenstamm darf der Projektordner sein. Sichtbar ist nur public/.
+# Ohne mod_rewrite liefert index.php einen Hinweis und keine Anwendung.
+DirectoryIndex index.php
+Options -Indexes
+
+# Versteckte Dateien, auch .htaccess, .git, .env, .github.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "(?i)^(composer\.(json|lock)|README\.md|CHANGELOG\.md|LICENSE|THIRD-PARTY-NOTICES\.md|phpstan\.neon|phpunit\.xml(\.dist)?)$">
+    Require all denied
+</FilesMatch>
+
+# Gilt mit und ohne mod_rewrite (mod_alias). Punkt-Pfade und interne Ordner.
+RedirectMatch 403 (?i)(^|/)\.
+RedirectMatch 403 (?i)^/(src|config|storage|bin|templates|migrations|vendor|tests|docs)(/|$)
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Authorization an PHP durchreichen. Bei CGI/FastCGI fehlt der Basic-Zugang sonst.
+    SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
+    RewriteRule ^ public%{REQUEST_URI} [L]
+
+    RewriteRule ^ public/index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>

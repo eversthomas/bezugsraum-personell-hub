@@ -20,22 +20,17 @@ Ohne Anmeldung liefert die Anwendung die Login-Seite und die Einrichtung, solang
 
 Für übliches Shared Hosting. All-Inkl ist ein Beispiel, andere Hoster mit PHP und Cron gehen genauso. Einzelheiten stehen in [docs/deployment.md](docs/deployment.md).
 
-Voraussetzungen: Apache mit `mod_rewrite` und erlaubter `.htaccess`. PHP ab 8.3 mit den Erweiterungen, die der Installer prüft: `pdo_mysql`, `sodium`, `gd`, `intl`, `curl`, `mbstring`, `openssl`.
+Voraussetzungen: Apache mit erlaubter `.htaccess`. `mod_rewrite` wird gebraucht, wenn das Domainziel der Projektordner ist. PHP ab 8.3 mit den Erweiterungen, die der Installer prüft: `pdo_mysql`, `sodium`, `gd`, `intl`, `curl`, `mbstring`, `openssl`, dazu `gmp` oder `bcmath`.
 
-1. Unter Releases das ZIP und die Datei `.sha256` laden. Der Dateiname folgt dem Tag, zum Beispiel `personal-hub-v0.1.0.zip`. Im Archiv heißt der Ordner immer `personal-hub/`, ohne Version. Prüfsumme:
-   - macOS: `shasum -a 256 -c personal-hub-v0.1.0.zip.sha256`
-   - Linux: `sha256sum -c personal-hub-v0.1.0.zip.sha256`
-   - Windows (PowerShell): `Get-FileHash personal-hub-v0.1.0.zip -Algorithm SHA256` und mit der Prüfsummendatei vergleichen
-2. Subdomain anlegen. Das Domainziel ist `personal-hub/public`. SSL an. PHP mindestens 8.3.
-3. Leere Datenbank anlegen.
-4. ZIP hochladen und entpacken. Versteckte Dateien (`.htaccess`) müssen mit hochgeladen werden. `storage/` und `config/` müssen für PHP beschreibbar sein.
-5. `/einrichten` öffnen. Den Einrichtungscode aus `storage/install-code.txt` per FTP lesen und eintragen. Der Code gilt 15 Minuten. Die App-Adresse muss mit `https://` beginnen.
-6. Datenbank, Benutzer und Zwei-Faktor einrichten.
-7. Die Cron-Zugangsdaten erscheinen nur einmal. Sofort beim Hoster eintragen: HTTPS, jede Minute.
+1. Unter Releases das ZIP und die Datei `.sha256` laden. Der Dateiname folgt dem Tag, zum Beispiel `personal-hub-v0.1.0.zip`. Im Archiv heißt der Ordner immer `personal-hub/`. Prüfsumme prüfen, zum Beispiel auf dem Mac mit `shasum -a 256 -c personal-hub-v0.1.0.zip.sha256`.
+2. Subdomain anlegen, SSL für diese Subdomain beim Hoster einschalten, PHP 8.3 oder neuer wählen. Das Domainziel darf der entpackte Ordner oder `personal-hub/public` sein.
+3. Eine leere Datenbank auf demselben Server anlegen. Host ist dann `localhost`. Ein anderer Host geht nur mit der leeren Datei `storage/allow-remote-db`, die der Abschluss wieder löscht.
+4. ZIP hochladen und entpacken, einschließlich der versteckten Dateien (`.htaccess`). `storage/` und `config/` müssen für PHP beschreibbar sein.
+5. Die Subdomain öffnen. Die Systemprüfung abwarten, den Datenbankzugang eintragen und den Benutzer mit Passwort und Authenticator-App anlegen. Danach die Anmeldung. Den Minuten-Cron später unter „Sicherheit“ anlegen. Ohne ihn starten angemeldete Seitenaufrufe die Aufträge frühestens alle fünf Minuten, pünktlich ist nur der echte Cron.
 
-Eine 403 direkt nach dem Hochladen heißt meist: das Domainziel zeigt nicht auf `personal-hub/public`.
+Ohne `mod_rewrite` und mit Domainziel auf dem Projektordner erscheint ein Hinweis statt der Anwendung. Interne Ordner und Dateien wie `.git` oder `.env` bleiben gesperrt.
 
-Update: zuerst die Datenbank sichern, dann das neue ZIP über den bestehenden Ordner `personal-hub/` entpacken. Das Domainziel bleibt. Der Ablauf steht in [docs/deployment.md](docs/deployment.md).
+Update: zuerst die Datenbank sichern, dann das neue ZIP über den bestehenden Ordner `personal-hub/` entpacken. Ein Domainziel auf `public/` bleibt gültig. Der Ablauf steht in [docs/deployment.md](docs/deployment.md).
 
 ## Lokal entwickeln
 

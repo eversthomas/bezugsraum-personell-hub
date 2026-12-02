@@ -9,7 +9,6 @@ use App\Core\Db;
 use App\Core\Request;
 use App\Core\Session;
 use App\Install\DatabaseProbe;
-use App\Install\InstallCode;
 use App\Install\InstallerApp;
 use App\Install\InstallTransport;
 use PHPUnit\Framework\TestCase;
@@ -56,57 +55,66 @@ final class TransportTest extends TestCase
         @rmdir($this->dir);
     }
 
-    public function testCleartextOnAPublicHostStopsBeforeTheCode(): void
+    public function testForwardedProtoCountsAsHttps(): void
     {
         $response = $this->app()->handle(new Request('GET', '/', server: [
             'HTTP_HOST' => 'hub.example.test',
-            'HTTP_X_FORWARDED_PROTO' => 'https',
+            'HTTP_X_FORWARDED_PROTO' => 'https, http',
             'REMOTE_ADDR' => '203.0.113.9',
         ]));
 
         self::assertSame(200, $response->status);
-        self::assertStringContainsString('nur über HTTPS', $response->body);
-        self::assertStringNotContainsString('<form', $response->body);
-        self::assertStringNotContainsString('install-code.txt', $response->body);
+        self::assertStringContainsString('Systemprüfung', $response->body);
+        self::assertStringContainsString('/einrichten/datenbank', $response->body);
+        self::assertStringNotContainsString('SSL-Zertifikat', $response->body);
     }
 
-    public function testCleartextOnAPublicHostDoesNotAcceptTheCode(): void
+    public function testCleartextOnAPublicHostShowsTheCertificateHint(): void
     {
-        $page = $this->app()->handle(new Request('GET', '/', server: ['HTTP_HOST' => '127.0.0.1']));
-        $stored = trim((string) file_get_contents($this->dir . '/storage/install-code.txt'));
-        $token = $this->tokenFrom($page->body);
-
-        $response = $this->app()->handle(new Request('POST', '/einrichten/code', post: [
-            '_csrf' => $token,
-            'code' => $stored,
-        ], server: [
+        $response = $this->app()->handle(new Request('GET', '/', server: [
             'HTTP_HOST' => 'hub.example.test',
             'REMOTE_ADDR' => '203.0.113.9',
         ]));
 
-        self::assertStringContainsString('nur über HTTPS', $response->body);
-        self::assertNotSame(true, $this->session->get('install_unlocked'));
+        self::assertStringContainsString('SSL-Zertifikat für die Subdomain', $response->body);
+        self::assertStringNotContainsString('/einrichten/datenbank', $response->body);
+
+        $posted = $this->app()->handle(new Request('POST', '/einrichten/datenbank/testen', post: [
+            '_csrf' => 'fehlt',
+            'host' => '127.0.0.1',
+        ], server: [
+            'HTTP_HOST' => 'hub.example.test',
+            'REMOTE_ADDR' => '203.0.113.9',
+        ]));
+        self::assertStringContainsString('SSL-Zertifikat für die Subdomain', $posted->body);
     }
 
     public function testLocalCleartextAndHttpsMayContinue(): void
     {
         foreach (['localhost', 'localhost:8080', '127.0.0.1', '127.0.0.1:8080', '[::1]', '[::1]:8080'] as $host) {
             $response = $this->app()->handle(new Request('GET', '/einrichten', server: ['HTTP_HOST' => $host]));
-            self::assertStringContainsString('<form', $response->body, $host);
+            self::assertStringContainsString('/einrichten/datenbank', $response->body, $host);
         }
 
         $secure = $this->app()->handle(new Request('GET', '/einrichten', server: [
             'HTTP_HOST' => 'hub.example.test',
             'HTTPS' => 'on',
         ]));
-        self::assertStringContainsString('<form', $secure->body);
+        self::assertStringContainsString('/einrichten/datenbank', $secure->body);
+
+        $scheme = $this->app()->handle(new Request('GET', '/einrichten', server: [
+            'HTTP_HOST' => 'hub.example.test',
+            'REQUEST_SCHEME' => 'https',
+            'REMOTE_ADDR' => '203.0.113.9',
+        ]));
+        self::assertStringContainsString('/einrichten/datenbank', $scheme->body);
     }
 
     public function testHttpAppUrlIsOnlyAllowedForLocalHosts(): void
     {
         $seen = new ProbeCounter();
         $app = $this->unlocked($seen);
-        $token = $this->tokenFrom($app->handle(new Request('GET', '/einrichten', server: ['HTTPS' => 'on', 'HTTP_HOST' => 'hub.example.test']))->body);
+        $token = $this->tokenFrom($app->handle(new Request('GET', '/einrichten/datenbank', server: ['HTTPS' => 'on', 'HTTP_HOST' => 'hub.example.test']))->body);
 
         $rejected = $app->handle(new Request('POST', '/einrichten/datenbank/testen', post: $this->fields($token, 'http://hub.example.test'), server: [
             'HTTPS' => 'on',
@@ -122,31 +130,6 @@ final class TransportTest extends TestCase
         self::assertStringContainsString('Die Verbindung steht.', $accepted->body);
         self::assertSame(1, $seen->calls);
         self::assertTrue((new InstallTransport())->allows(new Request('GET', '/', server: ['HTTP_HOST' => '::1'])));
-    }
-
-    public function testAcceptedCodeRenewsTheSessionId(): void
-    {
-        $session = new Session($this->dir . '/storage/sessions', false);
-        $app = new InstallerApp($this->dir, $session);
-        $page = $app->handle(new Request('GET', '/', server: ['HTTP_HOST' => '127.0.0.1']));
-        $before = session_id();
-        self::assertNotSame('', $before);
-        $stored = trim((string) file_get_contents($this->dir . '/storage/install-code.txt'));
-
-        $wrong = $app->handle(new Request('POST', '/einrichten/code', post: [
-            '_csrf' => $this->tokenFrom($page->body),
-            'code' => 'falsch',
-        ], server: ['HTTP_HOST' => '127.0.0.1']));
-        self::assertSame($before, session_id());
-
-        $done = $app->handle(new Request('POST', '/einrichten/code', post: [
-            '_csrf' => $this->tokenFrom($wrong->body),
-            'code' => $stored,
-        ], server: ['HTTP_HOST' => '127.0.0.1']));
-
-        self::assertSame(303, $done->status);
-        self::assertNotSame($before, session_id());
-        self::assertTrue($session->get('install_unlocked'));
     }
 
     public function testProbeStopsAfterThreeSeconds(): void
@@ -170,9 +153,6 @@ final class TransportTest extends TestCase
 
     private function unlocked(ProbeCounter $seen): InstallerApp
     {
-        $this->session->set('install_unlocked', true);
-        (new InstallCode($this->dir . '/storage/install-code.txt', $this->dir . '/storage/install-attempts.txt'))->ensure();
-
         return new InstallerApp($this->dir, $this->session, new DatabaseProbe(static function (Config $config) use ($seen): bool {
             $seen->calls++;
 

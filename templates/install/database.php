@@ -30,7 +30,8 @@
         </div>
         <div class="field">
             <label for="db-port">Port</label>
-            <input class="input" id="db-port" name="port" type="text" inputmode="numeric" value="<?= e($port) ?>" required>
+            <input class="input" id="db-port" name="port" type="text" inputmode="numeric" value="<?= e($port) ?>">
+            <span class="muted">3306, falls der Host keinen Port nennt. Ein Socket-Pfad beginnt mit /.</span>
         </div>
         <div class="field">
             <label for="db-name">Datenbankname</label>

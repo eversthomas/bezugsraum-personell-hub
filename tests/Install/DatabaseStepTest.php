@@ -40,12 +40,28 @@ final class DatabaseStepTest extends TestCase
         @rmdir($this->dir);
     }
 
-    public function testDatabaseStepIsHiddenBeforeTheCode(): void
+    public function testRemoteHostIsRejectedWithoutAMarker(): void
     {
-        $app = $this->app(new DatabaseProbe(static fn (Config $config): bool => throw new \RuntimeException('nicht verbinden')));
-        $response = $app->handle(new Request('POST', '/einrichten/datenbank/testen', post: $this->fields($this->csrf($app))));
+        $called = false;
+        $app = $this->app(new DatabaseProbe(static function (Config $config) use (&$called): bool {
+            $called = true;
 
-        self::assertSame(404, $response->status);
+            return true;
+        }));
+        $response = $app->handle(new Request('POST', '/einrichten/datenbank/testen', post: [
+            '_csrf' => $this->csrf($app),
+            'host' => 'db.example.test',
+            'port' => '3306',
+            'name' => 'personal_hub',
+            'user' => 'hub',
+            'password' => 'geheim',
+            'url' => 'https://hub.example.test',
+            'timezone' => 'Europe/Berlin',
+        ], server: ['HTTPS' => 'on', 'HTTP_HOST' => 'hub.example.test']));
+
+        self::assertSame(200, $response->status);
+        self::assertFalse($called);
+        self::assertStringContainsString('allow-remote-db', $response->body);
         self::assertFileDoesNotExist($this->dir . '/config/config.php');
     }
 
@@ -95,7 +111,7 @@ final class DatabaseStepTest extends TestCase
 
         $saved = $app->handle(new Request('POST', '/einrichten/datenbank', post: $this->fields($this->tokenFrom($tested->body), $password)));
         self::assertSame(303, $saved->status);
-        $page = $app->handle(new Request('GET', '/einrichten'));
+        $page = $app->handle(new Request('GET', '/einrichten/konto'));
         $draft = (new InstallDraft($this->session))->get();
 
         self::assertIsArray($draft);
@@ -154,7 +170,7 @@ final class DatabaseStepTest extends TestCase
 
     private function csrf(InstallerApp $app): string
     {
-        $response = $app->handle(new Request('GET', '/einrichten', server: ['HTTPS' => 'on', 'HTTP_HOST' => 'hub.example.test']));
+        $response = $app->handle(new Request('GET', '/einrichten/datenbank', server: ['HTTPS' => 'on', 'HTTP_HOST' => 'hub.example.test']));
 
         return $this->tokenFrom($response->body);
     }

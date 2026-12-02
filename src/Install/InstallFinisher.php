@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Install;
 
 use App\Core\Config;
-use App\Core\CronCredentialStore;
 use App\Core\Crypto;
 use App\Core\RestrictedFile;
 
@@ -17,7 +16,6 @@ final class InstallFinisher
     public function __construct(
         private readonly string $root,
         private readonly InstallActions $actions,
-        private readonly InstallCode $code,
     ) {
     }
 
@@ -49,9 +47,7 @@ final class InstallFinisher
         }
 
         $keyPath = $this->root . '/config/keys/app.key';
-        $cronFile = $this->root . '/storage/cron-credentials.php';
         $createdKey = false;
-        $createdCron = false;
         $userCreated = false;
         $dbConfig = new Config(['db' => [
             'host' => $database['host'],
@@ -69,15 +65,12 @@ final class InstallFinisher
             }
             $this->actions->migrate($dbConfig);
             $vapid = $this->actions->vapid();
-            $cron = $this->actions->cron($database['url']);
-            (new CronCredentialStore($cronFile))->save($cron);
-            $createdCron = true;
             $this->actions->createUser($dbConfig, Crypto::fromFile($keyPath), $username, $passwordHash, $totpSecret);
             $userCreated = true;
             $this->writeConfig($configPath, $database, $vapid);
-            $result = new InstallResult($username, $cron->url, $cron->user, $cron->password);
+            $result = new InstallResult($username);
         } catch (\Throwable) {
-            $this->rollback($configPath, $dbConfig, $username, $userCreated, $createdKey, $keyPath, $createdCron, $cronFile);
+            $this->rollback($configPath, $dbConfig, $username, $userCreated, $createdKey, $keyPath);
 
             throw new InstallException('Die Einrichtung konnte nicht abgeschlossen werden. Es wurde keine Konfiguration geschrieben.');
         }
@@ -94,8 +87,6 @@ final class InstallFinisher
         bool $userCreated,
         bool $createdKey,
         string $keyPath,
-        bool $createdCron,
-        string $cronFile,
     ): void {
         if (is_file($configPath)) {
             return;
@@ -112,12 +103,6 @@ final class InstallFinisher
         }
         if ($createdKey && is_file($keyPath)) {
             unlink($keyPath);
-        }
-        if (is_file($configPath)) {
-            return;
-        }
-        if ($createdCron && is_file($cronFile)) {
-            unlink($cronFile);
         }
     }
 
@@ -183,7 +168,12 @@ final class InstallFinisher
         ftruncate($handle, 0);
         fwrite($handle, "eingerichtet\n");
         fflush($handle);
-        $this->code->discard();
+        foreach (['install-code.txt', 'install-attempts.txt', 'allow-remote-db'] as $name) {
+            $path = $this->root . '/storage/' . $name;
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
     }
 
     /** @return resource */

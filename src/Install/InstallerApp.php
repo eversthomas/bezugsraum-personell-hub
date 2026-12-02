@@ -22,33 +22,28 @@ final class InstallerApp
         private readonly ?Session $session = null,
         private readonly ?DatabaseProbe $probe = null,
         private readonly ?InstallFinisher $finisher = null,
+        private readonly ?SystemCheck $check = null,
     ) {
     }
 
     public function handle(Request $request): Response
     {
-        $session = $this->session ?? new Session(
-            $this->root . '/storage/sessions',
-            $request->isHttps(false),
-        );
-        $code = new InstallCode(
-            $this->root . '/storage/install-code.txt',
-            $this->root . '/storage/install-attempts.txt',
-        );
+        $transport = new InstallTransport();
+        $secure = $transport->isSecure($request);
+        $session = $this->session ?? new Session($this->root . '/storage/sessions', $secure);
         $controller = new InstallController(
-            $code,
-            new SystemCheck($this->root),
+            $this->check ?? new SystemCheck($this->root),
             $session,
             new Csrf($session),
             new View($this->root . '/templates'),
             new InstallDraft($session),
             $this->probe ?? new DatabaseProbe(),
-            $this->finisher ?? new InstallFinisher($this->root, new DefaultInstallActions($this->root), $code),
+            $this->finisher ?? new InstallFinisher($this->root, new DefaultInstallActions($this->root)),
             new TotpVerifier(),
             new TotpQr(),
             $this->root,
         );
 
-        return SecurityHeaders::apply($controller->handle($request), $request->isHttps(false));
+        return SecurityHeaders::apply($controller->handle($request), $secure);
     }
 }

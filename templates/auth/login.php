@@ -1,11 +1,15 @@
 <?php
 /** @var string|null $error */
+/** @var string|null $notice */
 /** @var string $username */
 /** @var string $csrf */
 ?>
 <main class="auth-card card">
     <h1>Anmelden</h1>
     <p class="lead">Bitte Zugangsdaten eingeben.</p>
+    <?php if (($notice ?? '') !== '') : ?>
+    <p class="notice notice--ok" role="status"><?= e($notice) ?></p>
+    <?php endif; ?>
     <?php if (!empty($error)) : ?>
     <div class="alert" role="alert"><?= e($error) ?></div>
     <?php endif; ?>

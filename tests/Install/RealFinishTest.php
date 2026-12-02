@@ -6,7 +6,6 @@ namespace Tests\Install;
 
 use App\Auth\TotpVerifier;
 use App\Install\DefaultInstallActions;
-use App\Install\InstallCode;
 use App\Install\InstallException;
 use App\Install\InstallFinisher;
 use Tests\DbTestCase;
@@ -81,7 +80,7 @@ final class RealFinishTest extends DbTestCase
         self::assertFileExists($this->dir . '/storage/install.lock');
         self::assertFileDoesNotExist($this->dir . '/storage/install-code.txt');
         self::assertFileDoesNotExist($this->dir . '/storage/install-attempts.txt');
-        self::assertFileExists($this->dir . '/storage/cron-credentials.php');
+        self::assertFileDoesNotExist($this->dir . '/storage/cron-credentials.php');
     }
 
     public function testRetrySucceedsWhenMigrationsWereAlreadyApplied(): void
@@ -123,13 +122,7 @@ final class RealFinishTest extends DbTestCase
 
     private function finisher(): InstallFinisher
     {
-        $code = new InstallCode(
-            $this->dir . '/storage/install-code.txt',
-            $this->dir . '/storage/install-attempts.txt',
-        );
-        $code->ensure();
-
-        return new InstallFinisher($this->dir, new DefaultInstallActions($this->dir), $code);
+        return new InstallFinisher($this->dir, new DefaultInstallActions($this->dir));
     }
 
     /** @return array{host: string, port: int, name: string, user: string, password: string, url: string, timezone: string} */

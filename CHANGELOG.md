@@ -4,6 +4,10 @@
 
 ### Added
 
+- Installation ohne Einrichtungscode. Der Dokumentenstamm darf der Projektordner oder `public/` sein. PHP 8.3 und neuer ist in der Systemprüfung grün. Die CI prüft zusätzlich PHP 8.4.
+- Datenbank-Host nur lokal (`localhost`, `127.0.0.1`, `::1`, auch mit Port, oder ein Unix-Socket), außer die leere Datei `storage/allow-remote-db` liegt. Der Abschluss löscht sie.
+- Angemeldete Seitenaufrufe starten die Cron-Aufträge frühestens alle fünf Minuten, nachdem die Antwort raus ist. Pünktlich bleibt der echte Cron. Der letzte Lauf steht unter „Sicherheit“.
+
 - Release-ZIP: der Ordner darin heißt fest `personal-hub/`, der Dateiname behält die Version. Ein Update lässt sich darüber entpacken, ohne das Domainziel zu ändern.
 - Konzept und ADR 0008: Leitstand als Überblick, Erfassen und Inbox als eine Seite, Kalender mit Tag, Woche, Raster für 2 und 4 Wochen und Agenda. Auf dem Handy ist die Agenda die Standardansicht.
 - Agenda: die nächsten 14 Tage als Liste, gruppiert nach Tagen. „Heute“ und „Morgen“, danach Wochentag und Datum, mit Uhrzeit oder „ganztägig“ und dem Namen der Quelle.

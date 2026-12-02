@@ -4,6 +4,8 @@
 /** @var int $minLength */
 /** @var array{type: string, message: string}|null $flash */
 /** @var array{url: string, user: string, password: string}|null $cron */
+/** @var array{at: string, trigger: string}|null $heartbeat */
+/** @var bool $canDetach */
 ?>
 <main class="page page--narrow">
     <h1>Sicherheit</h1>
@@ -28,6 +30,14 @@
         </div>
         <div class="actions"><button class="btn" type="submit">Passwort ändern</button></div>
     </form>
+
+    <h2>Hintergrundaufgaben</h2>
+    <?php if ($heartbeat === null) : ?>
+    <p>Bisher kein Lauf.</p>
+    <?php else : ?>
+    <p>Zuletzt <?= e($heartbeat['at']) ?> über <?= e($heartbeat['trigger']) ?>.</p>
+    <?php endif; ?>
+    <p class="muted">Push und Kalenderabruf sind pünktlich nur mit einem echten Cron-Aufruf. Ein angemeldeter Seitenaufruf startet die Aufträge frühestens alle fünf Minuten, nachdem die Antwort raus ist.<?php if (!$canDetach) : ?> Dieser Server kann das nach dem Seitenaufruf nicht. Dafür den Cron-Zugang unten anlegen.<?php endif; ?></p>
 
     <h2>Cron-Zugang</h2>
     <p class="muted">Erzeugt einen neuen Zugang. Der bisherige gilt sofort nicht mehr.</p>

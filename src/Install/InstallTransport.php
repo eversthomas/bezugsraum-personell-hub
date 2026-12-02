@@ -8,13 +8,37 @@ use App\Core\Request;
 
 /**
  * Die Einrichtung läuft über HTTPS. http:// gilt nur für den lokalen Rechner.
- * X-Forwarded-Proto zählt hier nicht.
+ * Hinter einem Proxy zählen X-Forwarded-Proto und weitere HTTPS-Angaben,
+ * damit die Prüfung kein falsches Rot zeigt. Die laufende Anwendung entscheidet das später über app.trust_proxy.
  */
 final class InstallTransport
 {
-    public function allows(Request $request): bool
+    public function isSecure(Request $request): bool
     {
         if ($request->isHttps(false)) {
+            return true;
+        }
+        $scheme = $request->server['REQUEST_SCHEME'] ?? '';
+        if (is_string($scheme) && strtolower($scheme) === 'https') {
+            return true;
+        }
+        $proto = $request->server['HTTP_X_FORWARDED_PROTO'] ?? '';
+        if (is_string($proto) && $this->firstToken($proto) === 'https') {
+            return true;
+        }
+        foreach (['HTTP_X_FORWARDED_SSL', 'HTTP_FRONT_END_HTTPS'] as $key) {
+            $value = $request->server[$key] ?? '';
+            if (is_string($value) && strtolower($value) === 'on') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function allows(Request $request): bool
+    {
+        if ($this->isSecure($request)) {
             return true;
         }
         $host = $this->requestHost($request);
@@ -56,5 +80,10 @@ final class InstallTransport
         $host = $request->server['HTTP_HOST'] ?? '';
 
         return is_string($host) ? $host : '';
+    }
+
+    private function firstToken(string $value): string
+    {
+        return strtolower(trim(explode(',', $value)[0]));
     }
 }

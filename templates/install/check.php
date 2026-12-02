@@ -1,17 +1,26 @@
 <?php
-/** @var list<string> $problems */
+/** @var list<App\Install\CheckLine> $lines */
 /** @var bool $ready */
 ?>
 <main class="auth-card card">
     <h1>Einrichten</h1>
-    <?php if ($problems !== []) : ?>
-    <p class="lead">Die Systemprüfung ist nicht bestanden. Behebe die Punkte und lade die Seite neu.</p>
-    <ul class="alert" role="alert">
-        <?php foreach ($problems as $problem) : ?>
-        <li><?= e($problem) ?></li>
+    <p class="lead">Systemprüfung. Rot hält an, Gelb ist ein Hinweis.</p>
+    <ul class="check">
+        <?php foreach ($lines as $line) : ?>
+        <li class="check__row check__row--<?= e($line->level) ?>">
+            <div class="check__head">
+                <span><?= e($line->label) ?></span>
+                <span class="badge badge--<?= e($line->level === 'green' ? 'ok' : ($line->level === 'red' ? 'bad' : 'warn')) ?>"><?= e($line->level === 'green' ? 'In Ordnung' : ($line->level === 'red' ? 'Stoppt' : 'Hinweis')) ?></span>
+            </div>
+            <?php if ($line->detail !== '') : ?>
+            <p class="check__detail"><?= e($line->detail) ?></p>
+            <?php endif; ?>
+        </li>
         <?php endforeach; ?>
     </ul>
-    <?php elseif ($ready) : ?>
-    <p class="lead">Die Systemprüfung ist in Ordnung.</p>
+    <?php if ($ready) : ?>
+    <p><a class="btn" href="/einrichten/datenbank">Weiter</a></p>
+    <?php else : ?>
+    <p>Rote Zeilen zuerst beheben, dann die Seite neu laden.</p>
     <?php endif; ?>
 </main>

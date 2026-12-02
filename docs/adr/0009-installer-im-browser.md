@@ -1,5 +1,7 @@
 # ADR 0009: Installer im Browser mit Einrichtungscode
 
+> Historisch. Für die Einrichtung gilt [ADR 0010](0010-installation-ohne-code.md). Der Einrichtungscode, die Pflicht auf `public/` und die Cron-Angaben auf der Abschlussseite gelten nicht mehr.
+
 ## Kontext
 
 Auf dem Webhosting gibt es kein Terminal und kein Composer. Der erste Benutzer samt TOTP entsteht heute nur über Skripte in `bin/`. Eine offene Installationsseite würde den ersten Aufrufer zum Administrator machen.

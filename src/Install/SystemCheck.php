@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Install;
 
+use App\Core\Request;
+
 /**
- * Prüft, ob dieser Rechner die Anwendung einrichten kann. Leere Liste heißt: alles in Ordnung.
+ * Prüft, ob dieser Rechner die Anwendung einrichten kann.
+ * Rot hält an. Gelb ist ein Hinweis und lässt die Einrichtung weiterlaufen.
  */
 final class SystemCheck
 {
@@ -22,34 +25,158 @@ final class SystemCheck
         private readonly string $root,
         private readonly ?int $phpVersionId = null,
         ?callable $loaded = null,
+        private readonly ?WebProbe $web = null,
+        private readonly InstallTransport $transport = new InstallTransport(),
     ) {
         $this->loaded = $loaded;
     }
 
-    /** @return list<string> */
-    public function problems(): array
+    /** @return list<CheckLine> */
+    public function assess(Request $request): array
     {
-        $problems = [];
+        $lines = [];
         $version = $this->phpVersionId ?? PHP_VERSION_ID;
-        if ($version < 80300) {
-            $problems[] = 'PHP ist älter als 8.3.';
+        if ($version >= 80300) {
+            $lines[] = new CheckLine('PHP 8.3 oder neuer', CheckLine::GREEN, '');
+        } else {
+            $lines[] = new CheckLine(
+                'PHP ist älter als 8.3.',
+                CheckLine::RED,
+                'Im Kundenmenü des Hosters PHP 8.3 oder neuer wählen.',
+            );
         }
         foreach (self::EXTENSIONS as $extension) {
-            if (!$this->isLoaded($extension)) {
-                $problems[] = 'Die Erweiterung ' . $extension . ' fehlt.';
+            if ($this->isLoaded($extension)) {
+                $lines[] = new CheckLine('Erweiterung ' . $extension, CheckLine::GREEN, '');
+            } else {
+                $lines[] = new CheckLine(
+                    'Die Erweiterung ' . $extension . ' fehlt.',
+                    CheckLine::RED,
+                    'Im Kundenmenü die Erweiterung ' . $extension . ' aktivieren.',
+                );
             }
         }
-        if (!$this->isLoaded('gmp') && !$this->isLoaded('bcmath')) {
-            $problems[] = 'Für den Push-Versand fehlt gmp oder bcmath.';
+        if ($this->isLoaded('gmp') || $this->isLoaded('bcmath')) {
+            $lines[] = new CheckLine('gmp oder bcmath', CheckLine::GREEN, '');
+        } else {
+            $lines[] = new CheckLine(
+                'Für den Push-Versand fehlt gmp oder bcmath.',
+                CheckLine::RED,
+                'Im Kundenmenü gmp oder bcmath aktivieren.',
+            );
         }
-        if (!is_dir($this->root . '/storage') || !is_writable($this->root . '/storage')) {
-            $problems[] = 'Das Verzeichnis storage/ fehlt oder ist nicht beschreibbar.';
+        $lines[] = $this->writable('storage');
+        $lines[] = $this->writable('config');
+        if ($this->transport->allows($request)) {
+            $detail = $this->transport->isSecure($request) ? '' : 'Lokal ist http zulässig.';
+            $lines[] = new CheckLine('HTTPS', CheckLine::GREEN, $detail);
+        } else {
+            $lines[] = new CheckLine(
+                'Die Einrichtung läuft nur über HTTPS.',
+                CheckLine::RED,
+                'Aktiviere das SSL-Zertifikat für die Subdomain beim Hoster. Danach die Seite neu laden.',
+            );
         }
-        if (!is_dir($this->root . '/config') || !is_writable($this->root . '/config')) {
-            $problems[] = 'Das Verzeichnis config/ fehlt oder ist nicht beschreibbar.';
+        $lines[] = $this->closedDirectory($request);
+        $lines[] = $this->headers($request);
+
+        return $lines;
+    }
+
+    public function blocks(Request $request): bool
+    {
+        foreach ($this->assess($request) as $line) {
+            if ($line->level === CheckLine::RED) {
+                return true;
+            }
         }
 
-        return $problems;
+        return false;
+    }
+
+    private function writable(string $directory): CheckLine
+    {
+        $path = $this->root . '/' . $directory;
+        if (is_dir($path) && is_writable($path)) {
+            return new CheckLine($directory . '/ ist beschreibbar', CheckLine::GREEN, '');
+        }
+
+        return new CheckLine(
+            'Das Verzeichnis ' . $directory . '/ fehlt oder ist nicht beschreibbar.',
+            CheckLine::RED,
+            'Per FTP dem Ordner ' . $directory . '/ Schreibrecht für PHP geben.',
+        );
+    }
+
+    private function closedDirectory(Request $request): CheckLine
+    {
+        $result = $this->probe($request, '/config/config.example.php');
+        if ($result === null) {
+            return new CheckLine(
+                'Ordner config/ ist vom Web aus nicht prüfbar.',
+                CheckLine::YELLOW,
+                'Nach dem Einrichten /config/config.php im Browser aufrufen. Erwartet ist 403 oder 404.',
+            );
+        }
+        if ($result['status'] === 200 && $result['body'] !== '') {
+            return new CheckLine(
+                'Der Ordner config/ ist über das Web lesbar.',
+                CheckLine::RED,
+                'Das Domainziel muss der Projektordner oder public/ sein. Die .htaccess-Dateien müssen mit hochgeladen sein.',
+            );
+        }
+        if (in_array($result['status'], [403, 404], true)) {
+            return new CheckLine('Ordner config/ ist vom Web aus gesperrt', CheckLine::GREEN, '');
+        }
+
+        return new CheckLine(
+            'Ordner config/ ist vom Web aus nicht eindeutig prüfbar.',
+            CheckLine::YELLOW,
+            'Nach dem Einrichten /config/config.php im Browser aufrufen. Erwartet ist 403 oder 404.',
+        );
+    }
+
+    private function headers(Request $request): CheckLine
+    {
+        $result = $this->probe($request, '/assets/css/tokens.css');
+        $nosniff = $result === null ? '' : strtolower($result['headers']['x-content-type-options'] ?? '');
+        if ($nosniff === 'nosniff') {
+            return new CheckLine('mod_headers setzt die Sicherheitsheader', CheckLine::GREEN, '');
+        }
+
+        return new CheckLine(
+            'mod_headers ist nicht erkennbar.',
+            CheckLine::YELLOW,
+            'Die PHP-Seiten setzen die Header selbst. Statische Dateien dann nicht. Im Kundenmenü mod_headers einschalten, wenn es angeboten wird.',
+        );
+    }
+
+    /**
+     * @return array{status: int, headers: array<string, string>, body: string}|null
+     */
+    private function probe(Request $request, string $path): ?array
+    {
+        $origin = $this->origin($request);
+        if ($origin === null) {
+            return null;
+        }
+
+        return ($this->web ?? new WebProbe())->fetch($origin . $path);
+    }
+
+    private function origin(Request $request): ?string
+    {
+        $host = $request->server['HTTP_HOST'] ?? '';
+        if (!is_string($host)) {
+            return null;
+        }
+        $named = preg_match('/^[A-Za-z0-9.-]+(?::\d{1,5})?$/', $host) === 1;
+        $bracket = preg_match('/^\[[0-9A-Fa-f:]+\](?::\d{1,5})?$/', $host) === 1;
+        if (!$named && !$bracket) {
+            return null;
+        }
+
+        return ($this->transport->isSecure($request) ? 'https://' : 'http://') . $host;
     }
 
     private function isLoaded(string $extension): bool

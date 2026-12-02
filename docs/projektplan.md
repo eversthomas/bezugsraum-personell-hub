@@ -32,21 +32,21 @@ Stand: 9. November 2026. Verbindlich für die Reihenfolge ist dieses Dokument, f
 - **Ziel:** Ein unabhängiger Review prüft nur den Installer gegen die Sicherheitsanforderungen.
 - **Begründung:** Die Installationsroute ist vor dem ersten Login der empfindlichste Zugang.
 - **Abnahme:** Ein frischer Review-Chat findet keine offenen Befunde, bevor das Deployment beginnt.
-- **Status:** offen
+- **Status:** offen. Die Subdomain läuft seit dem 2. Dezember 2026. Der Review ist damit nachträglich.
 
 ### Erstes Deployment auf All-Inkl
 
 - **Ziel:** Die Anwendung läuft auf einer Subdomain und wurde über den Installer eingerichtet.
 - **Begründung:** Erst der echte Server zeigt, ob PHP, Cron, HTTPS und der Dokumentenstamm zusammenpassen.
 - **Abnahme:** Subdomain mit HTTPS, Dokumentenstamm `personal-hub/public`, Prüfliste aus [deployment.md](deployment.md) erfüllt, Cron läuft, die Quellen zeigen „Aktuell“, Login auf dem Handy klappt, die Sicherheits-Header gelten auch für statische Dateien.
-- **Status:** offen
+- **Status:** erledigt (2. Dezember 2026). Installer, Login mit TOTP und Gerät merken, Cron im KAS und echte ICS-Quellen sind geprüft. Nicht ausdrücklich bestätigt: Header auf statischen Dateien, die vollständige Prüfliste, der Wortlaut „Aktuell“.
 
 ### Abnahmen am Pixel
 
 - **Ziel:** Erfassen, Push und die Kalender-Links bestehen auf dem Gerät.
 - **Begründung:** Browser-Tests ersetzen die Abnahme auf dem Handy nicht.
 - **Abnahme:** Eine Notiz im Funkloch kommt genau einmal an. Eine Erinnerung kommt bei geschlossener App an. Die Links zu Outlook im Web und zu Google Kalender öffnen das richtige Konto.
-- **Status:** offen
+- **Status:** erledigt (2. Dezember 2026). PWA, Share-Target, Text, Diktat, Foto, Offline-Übertragung, Push auf dem Handy und die Links zu Outlook, Google und `.ics` sind geprüft. Nicht ausdrücklich bestätigt: genau eine Übertragung, geschlossene App, richtiges Konto.
 
 ## Phase 3 – Alltag
 

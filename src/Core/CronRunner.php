@@ -32,6 +32,7 @@ final class CronRunner
         ?callable $clock = null,
         private readonly int $budgetSeconds = self::BUDGET_SECONDS,
         private readonly ?\Closure $migrationsPending = null,
+        private readonly ?CronHeartbeat $heartbeat = null,
     ) {
         $this->clock = $clock ?? time(...);
     }
@@ -54,7 +55,7 @@ final class CronRunner
      * ok, wenn dieser Aufruf die Aufträge ausgeführt hat.
      * busy, wenn schon einer läuft. paused, wenn Migrationen ausstehen.
      */
-    public function run(): string
+    public function run(string $trigger = 'cron'): string
     {
         if ($this->migrationsPending !== null && ($this->migrationsPending)()) {
             return self::STATUS_PAUSED;
@@ -71,6 +72,10 @@ final class CronRunner
             }
 
             return self::STATUS_BUSY;
+        }
+
+        if ($this->heartbeat !== null) {
+            $this->heartbeat->write($trigger === 'request' ? 'request' : 'cron', ($this->clock)());
         }
 
         try {

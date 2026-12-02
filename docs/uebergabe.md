@@ -1,5 +1,7 @@
 # Übergabe: Stand der Entwicklung
 
+Historisches Dokument vom 5. November 2026. Der aktuelle Stand steht in [stand-2026-12-02.md](stand-2026-12-02.md). Der Text darunter ist unverändert.
+
 Stand: 5. November 2026. Der Entwicklungsbranch ist in `master` gemergt. Der weitere Ablauf steht in [projektplan.md](projektplan.md).
 
 ## Erledigt

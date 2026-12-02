@@ -1,5 +1,5 @@
 <main class="auth-card card">
     <h1>Einrichten</h1>
-    <p class="lead">Der Dokumentenstamm zeigt nicht auf den Ordner public/.</p>
-    <p>Im KAS beim Domainziel der Subdomain den Ordner public/ eintragen, nicht den Projektordner. Danach die Seite neu laden.</p>
+    <p class="lead">Das Domainziel zeigt weder auf den Projektordner noch auf public/.</p>
+    <p>Im KAS das Domainziel der Subdomain auf den entpackten Projektordner oder auf den Ordner public/ setzen. Danach die Seite neu laden.</p>
 </main>

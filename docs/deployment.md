@@ -2,14 +2,14 @@
 
 Die Anwendung kommt als Release-ZIP auf den Server und wird im Browser eingerichtet. Composer läuft dort nicht. Der Abschnitt „Ohne Installer“ beschreibt den Weg über die Kommandozeile, für den Entwicklungsrechner und für den Fall, dass ein Terminal vorhanden ist.
 
-Voraussetzungen und Prüfliste gelten für beide Wege. Details stehen im [Umsetzungskonzept](umsetzungskonzept.md) und in [ADR 0009](adr/0009-installer-im-browser.md).
+Voraussetzungen und Prüfliste gelten für beide Wege. Die Einrichtung im Browser steht in [ADR 0010](adr/0010-installation-ohne-code.md). [ADR 0009](adr/0009-installer-im-browser.md) beschreibt den früheren Einrichtungscode und gilt dafür nicht mehr.
 
 ## Voraussetzungen
 
-- PHP 8.5 mit `pdo_mysql`, `sodium`, `mbstring`, `curl`, `gd` oder `imagick`, `intl`, `openssl`. Empfohlen sind `gmp` oder `bcmath` für die Push-Verschlüsselung. Der Code läuft ab 8.3.
-- MariaDB, eine leere Datenbank. Lokal entspricht das MySQL.
-- Subdomain mit HTTPS. Der Dokumentenstamm zeigt auf `personal-hub/public`, nicht auf den Projektordner. Der Name der Subdomain ist nicht erratbar.
-- Cronjob, der minütlich eine HTTPS-Adresse aufrufen kann, mit HTTP-Benutzer und HTTP-Passwort.
+- PHP 8.3 oder neuer mit `pdo_mysql`, `sodium`, `mbstring`, `curl`, `gd`, `intl`, `openssl`. Dazu `gmp` oder `bcmath` für die Push-Verschlüsselung. Älter als 8.3 stoppt die Systemprüfung.
+- MariaDB, eine leere Datenbank auf demselben Server. Der Installer nimmt `localhost`, `127.0.0.1` und `::1`, jeweils auch mit Port, und Unix-Socket-Pfade. Ein anderer Host nur, wenn vorher die leere Datei `storage/allow-remote-db` liegt. Der Abschluss löscht sie.
+- Subdomain mit HTTPS. Das SSL-Zertifikat der Subdomain muss beim Hoster aktiv sein, sonst bleibt die Systemprüfung rot. Das Domainziel darf der entpackte Ordner `personal-hub/` oder `personal-hub/public` sein. Der Name der Subdomain ist nicht erratbar.
+- Cronjob, der minütlich eine HTTPS-Adresse aufrufen kann, mit HTTP-Benutzer und HTTP-Passwort. Die Zugangsdaten entstehen nach der Anmeldung unter „Sicherheit“, nicht während der Einrichtung. Ohne diesen Cron starten nur angemeldete Seitenaufrufe die Aufträge, frühestens alle fünf Minuten.
 - `storage/` für PHP beschreibbar, insbesondere `storage/logs`, `storage/cache`, `storage/sessions`, `storage/uploads`.
 - Upload-Limit mindestens 12 MB (`upload_max_filesize`, `post_max_size`), damit Fotos vom Handy ankommen.
 
@@ -27,25 +27,25 @@ Im ZIP heißt der Ordner immer `personal-hub/`, ohne Version. Der Dateiname des 
 ## Erstinstallation mit Installer
 
 1. Das Release-ZIP aus dem GitHub-Release herunterladen. Es enthält `vendor/`. Es enthält keine `config/config.php`, keine Schlüssel und keinen Inhalt von `storage/`. Die Datei heißt `personal-hub-` plus der Tag, zum Beispiel `personal-hub-v0.1.0.zip`. Der Ordner darin heißt immer `personal-hub/`.
-2. Das Archiv entpacken und hochladen, einschließlich der versteckten Dateien (`.htaccess`). Der Dokumentenstamm der Subdomain ist `personal-hub/public`. `storage/` und `config/` müssen für PHP beschreibbar sein. Eine Antwort „403 Forbidden“ direkt nach dem Hochladen bedeutet meist ein falsches Domainziel. Das Ziel muss auf `personal-hub/public` zeigen, weil die `.htaccess` im Projektordner alles sperrt.
-3. Die Subdomain im Browser öffnen. Der Installer schreibt einen Zufallscode nach `storage/install-code.txt`, außerhalb des Webroots.
-4. Den Code im Dateimanager des KAS oder per FTP aus dieser Datei lesen und im Formular eingeben. Ohne den Code entsteht keine Installation.
-5. Im Formular den Datenbankzugang eintragen und den Verbindungstest abwarten. Danach legt der Installer Konfiguration, Schlüssel, Tabellen, VAPID-Schlüssel und den ersten Benutzer an. Passwort mindestens 12 Zeichen. Den TOTP-QR-Code mit der Authenticator-App scannen oder das Geheimnis als Text abtippen.
-6. Den Cronjob einrichten, wie unter „Cron im KAS“ beschrieben. Der Installer zeigt die Adresse später selbst an.
-7. Der Installer legt `storage/install.lock` an und löscht `storage/install-code.txt` sowie `storage/install-attempts.txt`. Die Installer-Route antwortet danach mit 404, auch wenn die Sperrdatei später gelöscht wird, solange `config/config.php` existiert. `config/config.php` nie löschen, wenn die Einrichtung bleiben soll. Fehlt die Datei, beginnt die Einrichtung von vorn.
-8. Anmelden, unter „Kalenderquellen“ die ICS-Links eintragen, unter „Benachrichtigungen“ das Gerät aktivieren.
+2. Das Archiv entpacken und hochladen, einschließlich der versteckten Dateien (`.htaccess`). `storage/` und `config/` müssen für PHP beschreibbar sein. Das Domainziel darf `personal-hub/` oder `personal-hub/public` sein. Ohne `mod_rewrite` und mit Ziel auf dem Projektordner erscheint ein Hinweis, die Anwendung startet nicht. `/.git`, `/.env` und die internen Ordner antworten mit 403.
+3. Die Subdomain im Browser öffnen. Die Systemprüfung zeigt grün, gelb und rot. Rot zuerst beheben. Gelb, zum Beispiel ein nicht erreichbarer Selbsttest oder nicht erkennbares `mod_headers`, hält nicht an. Steht die HTTPS-Zeile rot, das SSL-Zertifikat der Subdomain beim Hoster aktivieren.
+4. Datenbankzugang eintragen und die Verbindung prüfen. Danach Benutzername, Passwort (mindestens 12 Zeichen) und den Code aus der Authenticator-App. Der Benutzer entsteht erst, wenn der Code stimmt. Schlüssel und VAPID-Schlüssel legt der Installer an. Cron-Zugangsdaten erscheinen hier nicht.
+5. Die Anmeldung öffnet sich. Unter „Sicherheit“ den Cron-Zugang erzeugen und im KAS eintragen, wie unter „Cron im KAS“ beschrieben. Die Angaben gibt es nur dieses eine Mal.
+6. Der Installer legt `storage/install.lock` an und löscht eine eventuell noch liegende `storage/install-code.txt`, `storage/install-attempts.txt` und `storage/allow-remote-db`. Die Installer-Pfade antworten danach mit 404, solange `config/config.php` existiert. Diese Datei nie löschen, wenn die Einrichtung bleiben soll.
+7. Unter „Kalenderquellen“ die ICS-Links eintragen, unter „Benachrichtigungen“ das Gerät aktivieren.
 
 ## Prüfliste nach dem Einrichten
 
-- Ohne Einrichtungscode lässt sich nichts installieren.
-- Nach der Installation antwortet die Installer-Route mit 404, auch bei erneutem Aufruf und nach Löschen der Sperrdatei, solange `config/config.php` existiert.
+- Ein Datenbank-Host außerhalb von localhost, 127.0.0.1, ::1 und Unix-Sockets wird ohne `storage/allow-remote-db` abgelehnt.
+- Nach der Installation antworten `/`, `/einrichten` und `/einrichten/konto` nicht mehr mit dem Installer, solange `config/config.php` existiert.
 - `https://<subdomain>/` leitet zur Anmeldung. Jeder andere Pfad ohne Anmeldung antwortet mit 404.
-- `https://<subdomain>/config/config.php` und `https://<subdomain>/src/` antworten mit 404. Der Dokumentenstamm muss `public/` sein.
+- `https://<subdomain>/config/config.php`, `/src/`, `/vendor/` und `/.git` antworten mit 403 oder 404. Das gilt für ein Domainziel auf dem Projektordner und auf `public/`.
 - `https://<subdomain>/robots.txt` enthält `Disallow: /`. Die Antwort enthält `X-Robots-Tag: noindex, nofollow, noarchive`, auch bei statischen Dateien.
 - Ohne gültiges Token antwortet `/cron/{token}` mit 404. Mit gültigem Token und ohne HTTP-Zugang antwortet der Endpunkt mit 401 und `WWW-Authenticate`.
 - Nach dem ersten Aufruf per HTTPS prüfen, ob das Sitzungscookie `ph_session` das Flag Secure trägt und der HSTS-Header gesendet wird. Fehlt beides, erkennt die App HTTPS nicht; dann `app.trust_proxy` auf true setzen und erneut prüfen. Apache sendet den HSTS-Header zusätzlich aus `public/.htaccess`. Fehlt nur das Secure-Flag, gilt derselbe Schritt.
 - Anmeldung auf dem Handy und am Desktop klappt. „Gerät merken“ funktioniert.
 - Kalenderquellen zeigen „Aktuell“ nach dem ersten Abruf. Ein bewusst kaputter Link zeigt einen Fehler, die alten Termine bleiben.
+- Unter „Sicherheit“ steht nach einem Lauf Zeitpunkt und Auslöser. Ohne `fastcgi_finish_request` sagt die Seite, dass der Nachlauf über Seitenaufrufe nicht läuft.
 
 ## Vor Ort prüfen
 
@@ -53,7 +53,7 @@ Im ZIP heißt der Ordner immer `personal-hub/`, ohne Version. Der Dateiname des 
 - Den ersten Workflow-Lauf ansehen: Tag, Audit-Schritt, hochgeladenes ZIP samt SHA-256-Datei, Berechtigungen.
 - Nach dem Einrichten `curl -I` auf eine statische Datei (Header) und den Cron-Aufruf mit Basic-Zugang prüfen.
 - Einen Cron-Lauf provozieren und im Protokoll prüfen, ob zuerst 401 und danach 200 kommt.
-- Nach der Einrichtung `config/config.php`, `config/keys/app.key` und `storage/cron-credentials.php` auf die Rechte 0600 prüfen.
+- Nach der Einrichtung `config/config.php` und `config/keys/app.key` auf die Rechte 0600 prüfen. `storage/cron-credentials.php` entsteht erst mit dem Cron-Zugang unter „Sicherheit“ und hat dann ebenfalls 0600.
 - In `storage/sessions/` nach einigen Tagen prüfen, ob alte Dateien verschwinden.
 - Nach dem ersten Aufruf prüfen, ob `Set-Cookie` das Flag `Secure` trägt und der HSTS-Header da ist. Sonst `app.trust_proxy` wie in der Prüfliste oben.
 - `https://<domain>/config/config.php`, `/storage/` und `/config/keys/app.key` mit `curl` abrufen. Erwartet ist 404.
@@ -97,7 +97,7 @@ Ohne gültiges Token antwortet die Adresse mit 404. Mit gültigem Token und ohne
 ## Aktualisieren
 
 1. Vor jedem Update im KAS eine Sicherung der Datenbank anlegen. Erst danach Dateien hochladen oder die Datenbank aktualisieren.
-2. Das neue ZIP über den bestehenden Ordner `personal-hub/` entpacken. Das Domainziel `personal-hub/public` bleibt. `config/config.php`, `config/keys/` und `storage/` nicht überschreiben.
+2. Das neue ZIP über den bestehenden Ordner `personal-hub/` entpacken. Ein Domainziel auf `public/` oder auf dem Projektordner bleibt. `config/config.php`, `config/keys/` und `storage/` nicht überschreiben.
 3. Nach der Anmeldung zeigt die Anwendung nur noch „Datenbank aktualisieren“, solange Migrationen ausstehen. Der Hinweis erinnert an eine Sicherung. Der Knopf „Jetzt aktualisieren“ spielt die Änderungen ein. Abgemeldete Besucher sehen davon nichts und melden sich normal an. `php bin/migrate.php` bleibt der Weg auf der Kommandozeile. Migrationen laufen nur vorwärts.
 4. Der Service Worker prüft sich selbst. Den Browser-Cache muss man dafür nicht leeren.
 

@@ -27,7 +27,13 @@ final class AuthController
         }
         $this->auth->cancelPending();
 
-        return $this->page('auth/login', ['error' => null, 'username' => '']);
+        return $this->page('auth/login', [
+            'error' => null,
+            'username' => '',
+            'notice' => ($request->query['eingerichtet'] ?? '') === '1'
+                ? 'Die Einrichtung ist abgeschlossen. Bitte anmelden.'
+                : null,
+        ]);
     }
 
     /** @param array<string, string> $params */

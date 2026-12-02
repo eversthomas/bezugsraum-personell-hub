@@ -35,15 +35,27 @@ final class Db
         return $options;
     }
 
+    public static function dsn(Config $config): string
+    {
+        $host = $config->string('db.host', '127.0.0.1');
+        $name = $config->string('db.name');
+        $charset = $config->string('db.charset', 'utf8mb4');
+        if (str_starts_with($host, '/')) {
+            return sprintf('mysql:unix_socket=%s;dbname=%s;charset=%s', $host, $name, $charset);
+        }
+
+        return sprintf(
+            'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+            $host,
+            $config->int('db.port', 3306),
+            $name,
+            $charset,
+        );
+    }
+
     public static function connect(Config $config, ?int $connectTimeoutSeconds = null): self
     {
-        $dsn = sprintf(
-            'mysql:host=%s;port=%d;dbname=%s;charset=%s',
-            $config->string('db.host', '127.0.0.1'),
-            $config->int('db.port', 3306),
-            $config->string('db.name'),
-            $config->string('db.charset', 'utf8mb4'),
-        );
+        $dsn = self::dsn($config);
         $pdo = new PDO(
             $dsn,
             $config->string('db.user'),

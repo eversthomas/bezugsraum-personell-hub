@@ -6,6 +6,7 @@ namespace App\Auth;
 
 use App\Core\CronCredentials;
 use App\Core\CronCredentialStore;
+use App\Core\CronHeartbeat;
 use App\Core\Csrf;
 use App\Core\Request;
 use App\Core\Response;
@@ -24,6 +25,7 @@ final class SecurityController
         private readonly Session $session,
         private readonly CronCredentialStore $cronCredentials,
         private readonly string $appUrl,
+        private readonly ?CronHeartbeat $heartbeat = null,
     ) {
     }
 
@@ -54,6 +56,8 @@ final class SecurityController
             'minLength' => AuthService::MIN_PASSWORD_LENGTH,
             'flash' => is_array($flash) ? $flash : null,
             'cron' => $this->cronReveal($reveal),
+            'heartbeat' => $this->heartbeatView(),
+            'canDetach' => function_exists('fastcgi_finish_request'),
         ]));
     }
 
@@ -72,6 +76,25 @@ final class SecurityController
         ]);
 
         return Response::redirect(self::BASE);
+    }
+
+    /**
+     * @return array{at: string, trigger: string}|null
+     */
+    private function heartbeatView(): ?array
+    {
+        if ($this->heartbeat === null) {
+            return null;
+        }
+        $read = $this->heartbeat->read();
+        if ($read === null) {
+            return null;
+        }
+
+        return [
+            'at' => Time::berlin(gmdate('Y-m-d H:i:s', $read['at'])),
+            'trigger' => $read['trigger'] === 'request' ? 'Seitenaufruf' : 'Cron',
+        ];
     }
 
     /**

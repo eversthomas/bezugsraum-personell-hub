@@ -1,0 +1,2 @@
+# tests/ liegt außerhalb von public/ und darf nicht ausgeliefert werden.
+Require all denied

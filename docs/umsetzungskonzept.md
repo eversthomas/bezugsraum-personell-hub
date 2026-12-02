@@ -209,18 +209,18 @@ Regeln für das Modell:
 
 Sicherheit gehört in Arbeitspaket 1, nicht ans Ende. Diese Punkte sind Pflicht und werden bei jedem Review geprüft:
 
-- [ ] Login mit Passwort (`password_hash`) plus TOTP; Passkey als spätere Komfortstufe
-- [ ] Sperre nach 5 Fehlversuchen für 15 Minuten
-- [ ] Session-ID nach Login erneuern; Cookies `Secure`, `HttpOnly`, `SameSite=Lax`
-- [ ] „Gerät merken“ für 30 Tage, nur als Hash gespeichert, einzeln widerrufbar
-- [ ] CSRF-Token für jede ändernde Anfrage, auch für JSON
-- [ ] Ausgabe immer escapen; Markdown ohne HTML rendern
-- [ ] ICS-Links mit libsodium verschlüsseln, Schlüssel in `config/keys/`; in der Oberfläche nur `url_hint`
-- [ ] ICS-Abruf: nur `https`, keine privaten oder lokalen IP-Adressen, höchstens 3 Weiterleitungen (jede neu geprüft), 10 s Zeitlimit, 5 MB Größenlimit
-- [ ] Fotos: Typ per Inhalt prüfen, neu codieren (entfernt EXIF und Standort), max. 1600 px, Ablage in `storage/uploads/`, Auslieferung nur nach Login
-- [ ] Logs ohne Termintitel, Notizinhalte, URLs oder Tokens
-- [ ] Security-Header: CSP ohne externe Quellen, HSTS, `X-Content-Type-Options`, `Referrer-Policy`
-- [ ] `robots.txt` mit Disallow, `noindex`-Header
+- [x] Login mit Passwort (`password_hash`) plus TOTP; Passkey als spätere Komfortstufe
+- [x] Sperre nach 5 Fehlversuchen für 15 Minuten
+- [x] Session-ID nach Login erneuern; Cookies `Secure`, `HttpOnly`, `SameSite=Lax`
+- [x] „Gerät merken“ für 30 Tage, nur als Hash gespeichert, einzeln widerrufbar
+- [x] CSRF-Token für jede ändernde Anfrage, auch für JSON
+- [x] Ausgabe immer escapen; Markdown ohne HTML rendern
+- [x] ICS-Links mit libsodium verschlüsseln, Schlüssel in `config/keys/`; in der Oberfläche nur `url_hint`
+- [x] ICS-Abruf: nur `https`, keine privaten oder lokalen IP-Adressen, höchstens 3 Weiterleitungen (jede neu geprüft), 10 s Zeitlimit, 5 MB Größenlimit
+- [x] Fotos: Typ per Inhalt prüfen, neu codieren (entfernt EXIF und Standort), max. 1600 px, Ablage in `storage/uploads/`, Auslieferung nur nach Login
+- [x] Logs ohne Termintitel, Notizinhalte, URLs oder Tokens
+- [x] Security-Header: CSP ohne externe Quellen, HSTS, `X-Content-Type-Options`, `Referrer-Policy`
+- [x] `robots.txt` mit Disallow, `noindex`-Header
 - [ ] Verschlüsseltes Backup von Datenbank, Uploads und Schlüssel; Wiederherstellung einmal testen
 
 ## Regeldatei für Cursor
@@ -281,27 +281,27 @@ Der Kalender kommt vor den Aufgaben, weil er der eigentliche Schmerzpunkt ist. N
 - [ ] Mehrere dienstliche und private Kalender per ICS veröffentlichen, Detailstufe „Titel und Orte“
 - [ ] Geheime iCal-Adresse eines privaten Kalenders kopieren
 - [ ] All-Inkl: PHP 8.5, Erweiterungen `sodium`, `gd` oder `imagick`, `intl`, `curl`; Cron minütlich per HTTPS auf `/cron/{token}`; Upload-Limit
-- [ ] Subdomain mit HTTPS anlegen, Domainziel auf `personal-hub/public`
-- [ ] Datenbank anlegen
+- [x] Subdomain mit HTTPS anlegen, Domainziel auf `personal-hub/public`
+- [x] Datenbank anlegen
 
 ### AP 1 – Gerüst und Login
 
 Ziel: leere, aber sichere Anwendung, die man auf All-Inkl aufrufen kann.
 
-- [ ] Front-Controller, Router, Templates, Tokens-CSS mit Hell- und Dunkelmodus (Auto folgt dem System, dazu Hell und Dunkel manuell, pro Gerät gemerkt; Quellfarben mit eigener dunkler Variante)
-- [ ] Migrationen + `bin/migrate.php`, `bin/create-user.php`
-- [ ] Login mit Passwort + TOTP, Sperre, „Gerät merken“, Logout
-- [ ] CSRF, Security-Header, Fehlerseite ohne Details
-- [ ] Abnahme: Login am Desktop und am Pixel klappt; ohne Login ist keine Seite und keine Datei erreichbar
+- [x] Front-Controller, Router, Templates, Tokens-CSS mit Hell- und Dunkelmodus (Auto folgt dem System, dazu Hell und Dunkel manuell, pro Gerät gemerkt; Quellfarben mit eigener dunkler Variante)
+- [x] Migrationen + `bin/migrate.php`, `bin/create-user.php`
+- [x] Login mit Passwort + TOTP, Sperre, „Gerät merken“, Logout
+- [x] CSRF, Security-Header, Fehlerseite ohne Details
+- [x] Abnahme: Login am Desktop und am Pixel klappt; ohne Login ist keine Seite und keine Datei erreichbar
 
 ### AP 2 – Kalenderquellen und Abruf
 
 Ziel: echte Termine liegen in der Datenbank.
 
-- [ ] Seite Kalenderquellen wie im Prototyp (anlegen, testen, pausieren, ersetzen, entfernen)
-- [ ] Verschlüsselung der Links, `IcsFetcher` mit SSRF-Schutz
-- [ ] `IcsParser` mit sabre/vobject: Zeitzonen, Ganztags-, Serien- und Ausnahmetermine
-- [ ] Cron (lokal `bin/cron.php`, auf dem Server der HTTPS-Endpunkt) ruft fällige Quellen ab, Fehlerstatus pro Quelle
+- [x] Seite Kalenderquellen wie im Prototyp (anlegen, testen, pausieren, ersetzen, entfernen)
+- [x] Verschlüsselung der Links, `IcsFetcher` mit SSRF-Schutz
+- [x] `IcsParser` mit sabre/vobject: Zeitzonen, Ganztags-, Serien- und Ausnahmetermine
+- [x] Cron (lokal `bin/cron.php`, auf dem Server der HTTPS-Endpunkt) ruft fällige Quellen ab, Fehlerstatus pro Quelle
 - [ ] Tests mit echten (anonymisierten) ICS-Dateien aus Outlook und Google
 - [ ] Abnahme: alle vier Quellen aktuell; ein kaputter Link zeigt Fehler, alte Termine bleiben
 
@@ -309,58 +309,58 @@ Ziel: echte Termine liegen in der Datenbank.
 
 Ziel: der Leitstand ist der Dauer-Tab, der Kalender die Seite mit der Fläche (ADR 0008).
 
-- [ ] Leitstand: Erfassen, Heute, nächste Termine, wartende Inbox, fällige Aufgaben, Schnellzugriff. Kein Wochenraster. Datum, Uhrzeit und ISO-Kalenderwoche in der Kopfzeile jeder angemeldeten Seite. Der nächste Termin bleibt auf dem Leitstand
-- [ ] Kalender als eigene Seite mit voller Fläche. Tag auf allen Geräten. Woche mit Stundenachse. 2 Wochen und 4 Wochen als Raster ohne Stundenachse, nur Desktop und Tablet. Agenda auf allen Geräten, auf dem Handy die Standardansicht. Jetzt-Linie in Tag und Woche, Detailbereich, Quellenfilter (Auswahl wird gemerkt). In Tag und Woche folgt die Höhe der Uhr, Farbe immer aus der Quelle. Quellenfehler nur als Hinweis, wenn einer vorliegt
-- [ ] Blättern vor/zurück und „Heute“. Die Tagesansicht zeigt den gewählten Tag. „Heute“ setzt den Anker auf den heutigen Tag
-- [ ] Aktualisierung im Hintergrund alle 5 Minuten, ohne Neuladen und ohne den Entwurf im Erfassungsfeld zu löschen
+- [x] Leitstand: Erfassen, Heute, nächste Termine, wartende Inbox, fällige Aufgaben, Schnellzugriff. Kein Wochenraster. Datum, Uhrzeit und ISO-Kalenderwoche in der Kopfzeile jeder angemeldeten Seite. Der nächste Termin bleibt auf dem Leitstand
+- [x] Kalender als eigene Seite mit voller Fläche. Tag auf allen Geräten. Woche mit Stundenachse. 2 Wochen und 4 Wochen als Raster ohne Stundenachse, nur Desktop und Tablet. Agenda auf allen Geräten, auf dem Handy die Standardansicht. Jetzt-Linie in Tag und Woche, Detailbereich, Quellenfilter (Auswahl wird gemerkt). In Tag und Woche folgt die Höhe der Uhr, Farbe immer aus der Quelle. Quellenfehler nur als Hinweis, wenn einer vorliegt
+- [x] Blättern vor/zurück und „Heute“. Die Tagesansicht zeigt den gewählten Tag. „Heute“ setzt den Anker auf den heutigen Tag
+- [x] Aktualisierung im Hintergrund alle 5 Minuten, ohne Neuladen und ohne den Entwurf im Erfassungsfeld zu löschen
 - [ ] „Horizont“ ist ein Kandidat für den Leitstand, keine Pflichtansicht
 - [ ] Abnahme: ein Arbeitstag mit dem Leitstand als Dauer-Tab, Kalenderseite nur bei Bedarf
-- [ ] Auf dem Handy bleibt die Startseite der Leitstand. Woche, 2 Wochen und 4 Wochen sind ausgeblendet, Tag und Agenda bleiben, die Agenda ist der Anfang. Der Kalender ist ein Menüpunkt. Keine untere Tab-Leiste
-- [ ] Navigation ab ca. 900 px: feste Seitenleiste, optional zur Symbolleiste einklappbar, Zustand pro Gerät gemerkt. Oben die Arbeitsbereiche, darunter die Einstellungen. Unter 900 px dasselbe Menü als Off-Canvas. Es schließt per Escape, Tipp daneben und Wischen, der Fokus bleibt im Menü, solange es offen ist
+- [x] Auf dem Handy bleibt die Startseite der Leitstand. Woche, 2 Wochen und 4 Wochen sind ausgeblendet, Tag und Agenda bleiben, die Agenda ist der Anfang. Der Kalender ist ein Menüpunkt. Keine untere Tab-Leiste
+- [x] Navigation ab ca. 900 px: feste Seitenleiste, optional zur Symbolleiste einklappbar, Zustand pro Gerät gemerkt. Oben die Arbeitsbereiche, darunter die Einstellungen. Unter 900 px dasselbe Menü als Off-Canvas. Es schließt per Escape, Tipp daneben und Wischen, der Fokus bleibt im Menü, solange es offen ist
 
 ### AP 4 – Erfassen und Inbox (PWA)
 
 Ziel: Gedanken in zwei Schritten festhalten.
 
-- [ ] Manifest, Service Worker, installierbar auf dem Pixel
-- [ ] Erfassen und Inbox sind eine Seite: oben Text, Diktat per Tastatur und Foto, darunter Einsortieren als Aufgabe oder Notiz und Löschen. `/erfassen` zeigt dieselbe Seite. Das Datenmodell bleibt. Das Erfassungsfeld liegt auch auf dem Leitstand
-- [ ] Offline-Warteschlange in `localStorage`, nicht im Service Worker, weil das CSRF-Token der Sitzung gebraucht wird (`client_uuid`, ADR 0005). Der Service Worker hält nur statische Dateien und die Offline-Seite
-- [ ] App-Shortcuts und Share-Target für Links und Text
-- [ ] Auf dem Handy keine Wochenraster im Kalender. Die Agenda ist dort die Standardansicht, Tag bleibt wählbar. Keine untere Tab-Leiste
+- [x] Manifest, Service Worker, installierbar auf dem Pixel
+- [x] Erfassen und Inbox sind eine Seite: oben Text, Diktat per Tastatur und Foto, darunter Einsortieren als Aufgabe oder Notiz und Löschen. `/erfassen` zeigt dieselbe Seite. Das Datenmodell bleibt. Das Erfassungsfeld liegt auch auf dem Leitstand
+- [x] Offline-Warteschlange in `localStorage`, nicht im Service Worker, weil das CSRF-Token der Sitzung gebraucht wird (`client_uuid`, ADR 0005). Der Service Worker hält nur statische Dateien und die Offline-Seite
+- [x] App-Shortcuts und Share-Target für Links und Text
+- [x] Auf dem Handy keine Wochenraster im Kalender. Die Agenda ist dort die Standardansicht, Tag bleibt wählbar. Keine untere Tab-Leiste
 - [ ] Abnahme: Notiz im Funkloch erfasst, kommt später genau einmal an
 
 ### AP 5 – Aufgaben und Notizen
 
-- [ ] Aufgabenliste (Heute, Demnächst, Überfällig, nach Kontext), abhaken, wiederkehrend
-- [ ] Notizen mit Markdown, Kontext, Suche über Titel und Text
-- [ ] Aufgaben-Karte im Leitstand
+- [x] Aufgabenliste (Heute, Demnächst, Überfällig, nach Kontext), abhaken, wiederkehrend
+- [x] Notizen mit Markdown, Kontext, Suche über Titel und Text
+- [x] Aufgaben-Karte im Leitstand
 - [ ] Schnellzugriff: Linkliste in den Einstellungen pflegen (Tabelle `quick_links`: Bezeichnung, URL, Kontext, Reihenfolge, optional Kalenderquelle); Anzeige am Desktop in der Seitenleiste, mobil im Menü; nur https, Symbol als Anfangsbuchstabe in Kontextfarbe statt externer Favicons, Öffnen in neuem Tab mit `noopener noreferrer`
 - [ ] „In Outlook öffnen“ im Termindetail über den Link der Kalenderquelle; `login_hint` für das richtige M365-Konto vorab testen
-- [ ] Datenexport als JSON
+- [x] Datenexport als JSON
 
 * [ ] Priorität für Aufgaben und Notizen: drei Stufen (hoch, normal, niedrig), setzbar beim Einsortieren aus der Inbox und in der Detailansicht; Listen standardmäßig nach Priorität, dann Fälligkeit sortiert; Filter „nur hoch“; im Leitstand erscheinen hohe Prioritäten oben in „Aufgaben heute“; Kennzeichnung durch kleines Symbol plus Text, nie nur durch Farbe
 
 ### AP 6 – Fotos
 
-- [ ] Kamera-Aufnahme per `<input capture>`, Verkleinern im Browser
-- [ ] Serverseitig neu codieren, EXIF entfernen, geschützte Auslieferung
+- [x] Kamera-Aufnahme per `<input capture>`, Verkleinern im Browser
+- [x] Serverseitig neu codieren, EXIF entfernen, geschützte Auslieferung
 - [ ] Abnahme: Foto vom Pixel enthält nach dem Upload keine Standortdaten
 
 ### AP 7 – Push-Erinnerungen
 
-- [ ] VAPID-Schlüssel, Push-Abo pro Gerät, Testnachricht
-- [ ] Cronjob versendet fällige Erinnerungen genau einmal
-- [ ] optional: Hinweis X Minuten vor Terminen bestimmter Quellen
+- [x] VAPID-Schlüssel, Push-Abo pro Gerät, Testnachricht
+- [x] Cronjob versendet fällige Erinnerungen genau einmal
+- [x] optional: Hinweis X Minuten vor Terminen bestimmter Quellen
 - [ ] Abnahme: Erinnerung kommt bei geschlossener App auf dem Pixel an
 
 ### AP 8 – Zeitfenster reservieren (nach dem MVP)
 
 Ziel: Aus einer Idee oder Aufgabe wird mit wenigen Klicks ein Zeitblock im richtigen Kalender. Personal Hub schlägt freie Fenster über alle Konten vor, bleibt aber nur lesend: Angelegt wird der Termin im Ursprungskonto.
 
-- [ ] Einstellungen: Arbeitszeiten, Puffer vor und nach Terminen, Zielkalender pro Kontext (Arbeit, Gremium, Nebentätigkeit, Privat), ohne festes Konto
-- [ ] `SlotFinder`: freie Fenster aus dem Termin-Cache aller aktiven Quellen, mit Tests für Randfälle
-- [ ] Dialog „Zeit dafür reservieren“ an Aufgaben und Notizen (Dauer, Vorschläge, Zielkalender, neutraler Titel)
-- [ ] Vorausgefüllte Links für Outlook im Web und Google Calendar, zusätzlich `.ics`-Datei als Rückfallweg; vorab im jeweiligen Konto und auf dem Handy testen
+- [x] Einstellungen: Arbeitszeiten, Puffer vor und nach Terminen, Zielkalender pro Kontext (Arbeit, Gremium, Nebentätigkeit, Privat), ohne festes Konto
+- [x] `SlotFinder`: freie Fenster aus dem Termin-Cache aller aktiven Quellen, mit Tests für Randfälle
+- [x] Dialog „Zeit dafür reservieren“ an Aufgaben und Notizen (Dauer, Vorschläge, Zielkalender, neutraler Titel)
+- [x] Vorausgefüllte Links für Outlook im Web und Google Calendar, zusätzlich `.ics`-Datei als Rückfallweg; vorab im jeweiligen Konto und auf dem Handy testen
 - [ ] Vorgemerkte Blöcke gestrichelt auf der Kalenderseite; nach dem nächsten Abruf automatisch als bestätigt erkannt
 - [ ] Abnahme: Idee am Pixel einplanen, Termin erscheint nach dem Abruf bestätigt im Leitstand
 

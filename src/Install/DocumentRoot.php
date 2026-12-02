@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Install;
 
 /**
- * Der Dokumentenstamm muss der Ordner public/ sein. Sonst wären Schlüssel und Code abrufbar.
+ * Der Dokumentenstamm ist der Projektordner oder public/.
+ * Leer gilt als unbekannt und wird durchgelassen (PHP-interner Server, Tests).
  */
 final class DocumentRoot
 {
@@ -14,9 +15,10 @@ final class DocumentRoot
         if ($documentRoot === '') {
             return true;
         }
+        $project = realpath($root);
         $public = realpath($root . '/public');
         $current = realpath($documentRoot);
 
-        return $public !== false && $current !== false && $public === $current;
+        return $current !== false && ($current === $project || ($public !== false && $current === $public));
     }
 }

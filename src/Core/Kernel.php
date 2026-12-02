@@ -50,6 +50,7 @@ final class Kernel
         $c->set(CronCredentialStore::class, fn (): CronCredentialStore => new CronCredentialStore(
             $this->root . '/storage/cron-credentials.php',
         ));
+        $c->instance(CronHeartbeat::class, new CronHeartbeat($this->root . '/storage/cache/cron-heartbeat.php'));
         $c->set(UpdateController::class, fn (Container $c): UpdateController => new UpdateController(
             $c->get(MigratorInterface::class),
             $c->get(View::class),
@@ -72,6 +73,7 @@ final class Kernel
             null,
             CronRunner::BUDGET_SECONDS,
             fn (): bool => $c->get(MigratorInterface::class)->pending() !== [],
+            $c->get(CronHeartbeat::class),
         ));
         $c->set(CronController::class, fn (Container $c): CronController => new CronController(
             $c->get(CronCredentialStore::class),

@@ -11,9 +11,6 @@ final class InstallResult
 {
     public function __construct(
         public readonly string $username,
-        public readonly string $cronUrl,
-        public readonly string $cronUser,
-        public readonly string $cronPassword,
     ) {
     }
 }

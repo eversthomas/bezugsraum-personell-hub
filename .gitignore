@@ -1,4 +1,5 @@
-/vendor/
+/vendor/*
+!/vendor/.htaccess
 /config/config.php
 /config/keys/*
 !/config/keys/.gitkeep

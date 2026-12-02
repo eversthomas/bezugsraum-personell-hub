@@ -12,7 +12,6 @@ use App\Core\Request;
 use App\Core\RestrictedFile;
 use App\Core\Session;
 use App\Install\InstallActions;
-use App\Install\InstallCode;
 use App\Install\InstallDraft;
 use App\Install\InstallerApp;
 use App\Install\InstallFinisher;
@@ -100,7 +99,7 @@ final class DraftSecretsTest extends TestCase
         $session->set('install_draft_until', 1);
         $app = new InstallerApp($this->dir, $session);
 
-        $response = $app->handle(new Request('GET', '/einrichten'));
+        $response = $app->handle(new Request('GET', '/einrichten/datenbank'));
 
         self::assertSame(200, $response->status);
         self::assertStringContainsString('Als Nächstes der Datenbankzugang.', $response->body);
@@ -122,13 +121,6 @@ final class DraftSecretsTest extends TestCase
             RestrictedFile::put($path, "geheim\n");
             self::assertSame(0600, fileperms($path) & 0777);
 
-            $code = new InstallCode(
-                $this->dir . '/storage/install-code.txt',
-                $this->dir . '/storage/install-attempts.txt',
-            );
-            self::assertTrue($code->ensure());
-            self::assertSame(0600, fileperms($this->dir . '/storage/install-code.txt') & 0777);
-
             $cron = $this->dir . '/storage/cron-credentials.php';
             (new CronCredentialStore($cron))->save(new CronCredentials(
                 'https://hub.example.test/cron/token',
@@ -140,7 +132,7 @@ final class DraftSecretsTest extends TestCase
             self::assertSame(0600, fileperms($cron) & 0777);
             self::assertStringNotContainsString('cron-passwort-test', (string) file_get_contents($cron));
 
-            (new InstallFinisher($this->dir, new DraftSecretActions(), $code))->finish(
+            (new InstallFinisher($this->dir, new DraftSecretActions()))->finish(
                 $this->database('datenbank-geheim'),
                 'tom',
                 password_hash('benutzer-passwort', PASSWORD_DEFAULT),

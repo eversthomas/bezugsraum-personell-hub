@@ -11,7 +11,6 @@ use App\Core\Crypto;
 use App\Core\Request;
 use App\Core\Session;
 use App\Install\InstallActions;
-use App\Install\InstallCode;
 use App\Install\InstallDraft;
 use App\Install\InstallException;
 use App\Install\InstallFinisher;
@@ -111,14 +110,6 @@ final class FinishStepTest extends TestCase
         self::assertSame('https://hub.example.test', $config['app']['url']);
         self::assertFalse($config['app']['trust_proxy']);
         self::assertArrayNotHasKey('cron', $config);
-        $cronFile = (string) file_get_contents($this->dir . '/storage/cron-credentials.php');
-        self::assertStringNotContainsString('cron-passwort-test', $cronFile);
-        self::assertStringNotContainsString('cron-token-test-wert', $cronFile);
-        self::assertSame(0600, fileperms($this->dir . '/storage/cron-credentials.php') & 0777);
-        $stored = require $this->dir . '/storage/cron-credentials.php';
-        self::assertSame('cron', $stored['basic_user']);
-        self::assertSame(hash('sha256', 'cron-token-test-wert'), $stored['token_hash']);
-        self::assertTrue(password_verify('cron-passwort-test', $stored['basic_password_hash']));
         self::assertSame('vapid-public-test', $config['vapid']['public_key']);
         self::assertStringContainsString("__DIR__ . '/keys/app.key'", (string) file_get_contents($this->dir . '/config/config.php'));
         $configPhp = (string) file_get_contents($this->dir . '/config/config.php');
@@ -128,8 +119,9 @@ final class FinishStepTest extends TestCase
         self::assertSame(0600, fileperms($this->dir . '/config/keys/app.key') & 0777);
         self::assertFileExists($this->dir . '/storage/install.lock');
         self::assertFileDoesNotExist($this->dir . '/storage/install-code.txt');
-        self::assertSame('https://hub.example.test/cron/cron-token-test-wert', $result->cronUrl);
-        self::assertSame('cron-passwort-test', $result->cronPassword);
+        self::assertFileDoesNotExist($this->dir . '/storage/allow-remote-db');
+        self::assertFileDoesNotExist($this->dir . '/storage/cron-credentials.php');
+        self::assertSame('tom', $result->username);
         self::assertFalse($actions->configExistedBeforeMigrate);
         self::assertFalse($actions->configExistedBeforeUser);
         self::assertFileDoesNotExist($this->dir . '/storage/install-attempts.txt');
@@ -179,49 +171,39 @@ final class FinishStepTest extends TestCase
         self::assertTrue($actions->userRemoved);
         self::assertFileExists($this->dir . '/config/config.php');
         self::assertFileExists($this->dir . '/config/keys/app.key');
-        self::assertFileExists($this->dir . '/storage/cron-credentials.php');
+        self::assertFileDoesNotExist($this->dir . '/storage/cron-credentials.php');
     }
 
-    public function testBrowserFinishShowsCronOnceAndDestroysTheSession(): void
+    public function testBrowserFinishRedirectsToLoginAndDestroysTheSession(): void
     {
         $sessionDir = $this->dir . '/storage/sessions';
         mkdir($sessionDir, 0700);
         $session = new Session($sessionDir, false);
         $dbPassword = 'datenbank-test-passwort';
-        $accountPassword = 'benutzer-passwort';
+        $accountPassword = 'benutzer-passwort-lang';
         $draft = new InstallDraft($session);
-        $session->set('install_unlocked', true);
         $draft->save($this->database($dbPassword));
         file_put_contents($this->dir . '/storage/install-code.txt', "ABCD-EFGH-JKMN-PQRS-TUVW\n");
+        file_put_contents($this->dir . '/storage/allow-remote-db', '');
         $app = new InstallerApp($this->dir, $session, null, $this->finisher(new RecordingInstallActions()));
 
-        $page = $app->handle(new Request('GET', '/einrichten'));
-        $token = $this->tokenFrom($page->body);
-        $saved = $app->handle(new Request('POST', '/einrichten/benutzer', post: [
-            '_csrf' => $token,
+        $page = $app->handle(new Request('GET', '/einrichten/konto'));
+        $secret = '';
+        self::assertSame(1, preg_match('/<code class="secret">([^<]+)<\/code>/', $page->body, $match));
+        $secret = $match[1];
+        self::assertStringContainsString('data:image/svg+xml;base64,', $page->body);
+        self::assertStringNotContainsString($dbPassword, $page->body);
+        self::assertStringNotContainsString($accountPassword, $page->body);
+
+        $done = $app->handle(new Request('POST', '/einrichten/konto', post: [
+            '_csrf' => $this->tokenFrom($page->body),
             'username' => 'tom',
             'password' => $accountPassword,
-        ]));
-        self::assertSame(303, $saved->status);
-
-        $totp = $app->handle(new Request('GET', '/einrichten'));
-        $secret = $draft->account()['secret'] ?? '';
-        self::assertNotSame('', $secret);
-        self::assertStringContainsString($secret, $totp->body);
-        self::assertStringContainsString('data:image/svg+xml;base64,', $totp->body);
-        self::assertStringNotContainsString($dbPassword, $totp->body);
-        self::assertStringNotContainsString($accountPassword, $totp->body);
-
-        $done = $app->handle(new Request('POST', '/einrichten/abschluss', post: [
-            '_csrf' => $this->tokenFrom($totp->body),
             'code' => (new TotpVerifier())->codeAt($secret, time()),
         ]));
 
-        self::assertSame(200, $done->status);
-        self::assertStringContainsString('cron-passwort-test', $done->body);
-        self::assertStringContainsString('https://hub.example.test/cron/cron-token-test-wert', $done->body);
-        self::assertStringContainsString('In der Verwaltung deines Hosters (bei All-Inkl: KAS) einen Cronjob anlegen', $done->body);
-        self::assertStringContainsString('href="/login"', $done->body);
+        self::assertSame(303, $done->status);
+        self::assertSame('/login?eingerichtet=1', $done->headers['Location'] ?? '');
         self::assertStringNotContainsString($dbPassword, $done->body);
         self::assertStringNotContainsString($accountPassword, $done->body);
         self::assertStringNotContainsString($secret, $done->body);
@@ -233,6 +215,8 @@ final class FinishStepTest extends TestCase
         self::assertFalse($done->cookies[0]['options']['secure']);
         self::assertFileExists($this->dir . '/config/config.php');
         self::assertFileDoesNotExist($this->dir . '/storage/install-code.txt');
+        self::assertFileDoesNotExist($this->dir . '/storage/allow-remote-db');
+        self::assertFileDoesNotExist($this->dir . '/storage/cron-credentials.php');
         foreach (glob($sessionDir . '/sess_*') ?: [] as $file) {
             $raw = (string) file_get_contents($file);
             self::assertStringNotContainsString($dbPassword, $raw);
@@ -247,19 +231,20 @@ final class FinishStepTest extends TestCase
     {
         $session = new Session(null, false);
         $draft = new InstallDraft($session);
-        $session->set('install_unlocked', true);
         $draft->save($this->database('datenbank-test-passwort'));
-        $secret = (new TotpVerifier())->generateSecret();
-        $draft->saveAccount('tom', 'benutzer-passwort', $secret);
         $app = new InstallerApp($this->dir, $session, null, $this->finisher(new RecordingInstallActions()));
-        $token = $this->tokenFrom($app->handle(new Request('GET', '/einrichten'))->body);
+        $page = $app->handle(new Request('GET', '/einrichten/konto'));
+        self::assertSame(1, preg_match('/<code class="secret">([^<]+)<\/code>/', $page->body, $match));
+        $secret = $match[1];
         $code = '000000';
         if ((new TotpVerifier())->codeAt($secret, time()) === $code) {
             $code = '111111';
         }
 
-        $response = $app->handle(new Request('POST', '/einrichten/abschluss', post: [
-            '_csrf' => $token,
+        $response = $app->handle(new Request('POST', '/einrichten/konto', post: [
+            '_csrf' => $this->tokenFrom($page->body),
+            'username' => 'tom',
+            'password' => 'benutzer-passwort',
             'code' => $code,
         ]));
 
@@ -270,18 +255,18 @@ final class FinishStepTest extends TestCase
         self::assertSame([], $response->cookies);
     }
 
-    public function testShortPasswordDoesNotOpenTheSecondFactor(): void
+    public function testShortPasswordDoesNotFinish(): void
     {
         $session = new Session(null, false);
-        $session->set('install_unlocked', true);
         (new InstallDraft($session))->save($this->database('datenbank-test-passwort'));
         $app = new InstallerApp($this->dir, $session, null, $this->finisher(new RecordingInstallActions()));
-        $token = $this->tokenFrom($app->handle(new Request('GET', '/einrichten'))->body);
+        $page = $app->handle(new Request('GET', '/einrichten/konto'));
 
-        $response = $app->handle(new Request('POST', '/einrichten/benutzer', post: [
-            '_csrf' => $token,
+        $response = $app->handle(new Request('POST', '/einrichten/konto', post: [
+            '_csrf' => $this->tokenFrom($page->body),
             'username' => 'tom',
             'password' => 'kurz',
+            'code' => '000000',
         ]));
 
         self::assertStringContainsString('mindestens 12 Zeichen', $response->body);
@@ -292,10 +277,8 @@ final class FinishStepTest extends TestCase
     private function finisher(RecordingInstallActions $actions): InstallFinisher
     {
         $actions->root = $this->dir;
-        $code = new InstallCode($this->dir . '/storage/install-code.txt', $this->dir . '/storage/install-attempts.txt');
-        $code->ensure();
 
-        return new InstallFinisher($this->dir, $actions, $code);
+        return new InstallFinisher($this->dir, $actions);
     }
 
     /** @return array{host: string, port: int, name: string, user: string, password: string, url: string, timezone: string} */

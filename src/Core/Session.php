@@ -105,6 +105,15 @@ final class Session
         return $this->secure;
     }
 
+    /** Schreibt die Sitzung und gibt die Sperre frei, ohne sie zu löschen. */
+    public function release(): void
+    {
+        if ($this->savePath === null || session_status() !== PHP_SESSION_ACTIVE) {
+            return;
+        }
+        session_write_close();
+    }
+
     /** Sitzung vollständig beenden. */
     public function clear(): void
     {

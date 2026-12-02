@@ -14,11 +14,13 @@ use App\Core\View;
 
 /**
  * Einrichtung bis zum Abschluss. Die Konfiguration entsteht erst nach einem gültigen TOTP-Code.
+ * Der Benutzer wird erst angelegt, wenn der Code stimmt.
  */
 final class InstallController
 {
+    private const SECRET = 'install_totp_secret';
+
     public function __construct(
-        private readonly InstallCode $code,
         private readonly SystemCheck $check,
         private readonly Session $session,
         private readonly Csrf $csrf,
@@ -40,62 +42,61 @@ final class InstallController
             return $this->render('install/docroot', ['title' => 'Einrichten']);
         }
         $path = rtrim($request->path, '/') ?: '/';
-        if ($this->installerStep($request->method, $path) && !$this->transport->allows($request)) {
-            return $this->render('install/https', ['title' => 'Einrichten']);
-        }
-        if ($request->method === 'POST' && $path === '/einrichten/code') {
-            return $this->submitCode($request);
-        }
         if ($request->method === 'POST' && $path === '/einrichten/datenbank/testen') {
             return $this->testDatabase($request);
         }
         if ($request->method === 'POST' && $path === '/einrichten/datenbank') {
             return $this->saveDatabase($request);
         }
-        if ($request->method === 'POST' && $path === '/einrichten/benutzer') {
-            return $this->submitUser($request);
+        if ($request->method === 'GET' && $path === '/einrichten/datenbank') {
+            return $this->showDatabase($request);
         }
-        if ($request->method === 'POST' && $path === '/einrichten/abschluss') {
+        if ($request->method === 'POST' && $path === '/einrichten/konto') {
             return $this->finish($request);
         }
+        if ($request->method === 'GET' && $path === '/einrichten/konto') {
+            return $this->showAccount($request);
+        }
         if ($request->method === 'GET' && ($path === '/' || $path === '/einrichten')) {
-            return $this->page($request);
+            return $this->checkPage($request);
         }
 
         return Response::notFound();
     }
 
-    private function page(Request $request): Response
+    private function checkPage(Request $request): Response
     {
-        if ($this->session->get('install_unlocked') !== true) {
-            if (!$this->code->ensure()) {
-                return $this->render('install/unavailable', ['title' => 'Einrichten']);
-            }
+        $lines = $this->check->assess($request);
 
-            return $this->render('install/code', [
-                'title' => 'Einrichten',
-                'error' => null,
-            ]);
+        return $this->render('install/check', [
+            'title' => 'Einrichten',
+            'lines' => $lines,
+            'ready' => !$this->hasRed($lines),
+        ]);
+    }
+
+    private function showDatabase(Request $request): Response
+    {
+        if ($this->check->blocks($request)) {
+            return $this->checkPage($request);
         }
-
-        $problems = $this->check->problems();
-        if ($problems !== []) {
-            return $this->render('install/check', [
-                'title' => 'Einrichten',
-                'problems' => $problems,
-                'ready' => false,
-            ]);
-        }
-
         if ($this->draft->saved()) {
-            if ($this->draft->account() === null) {
-                return $this->userForm([]);
-            }
-
-            return $this->totpForm([]);
+            return Response::redirect('/einrichten/konto');
         }
 
         return $this->databaseForm($request, [], null);
+    }
+
+    private function showAccount(Request $request): Response
+    {
+        if ($this->check->blocks($request)) {
+            return $this->checkPage($request);
+        }
+        if (!$this->draft->saved()) {
+            return Response::redirect('/einrichten/datenbank');
+        }
+
+        return $this->accountForm($request, []);
     }
 
     private function documentRootPath(Request $request): string
@@ -103,21 +104,6 @@ final class InstallController
         $value = $request->server['DOCUMENT_ROOT'] ?? '';
 
         return is_string($value) ? $value : '';
-    }
-
-    private function installerStep(string $method, string $path): bool
-    {
-        if ($method === 'GET' && ($path === '/' || $path === '/einrichten')) {
-            return true;
-        }
-
-        return $method === 'POST' && in_array($path, [
-            '/einrichten/code',
-            '/einrichten/datenbank/testen',
-            '/einrichten/datenbank',
-            '/einrichten/benutzer',
-            '/einrichten/abschluss',
-        ], true);
     }
 
     /** @param list<string> $errors */
@@ -128,6 +114,7 @@ final class InstallController
 
         return $this->render('install/database', [
             'title' => 'Einrichten',
+            'csrf' => $this->csrf->token(),
             'host' => $this->field($source, 'host', $stored['host'] ?? '127.0.0.1'),
             'port' => $this->field($source, 'port', (string) ($stored['port'] ?? 3306)),
             'name' => $this->field($source, 'name', $stored['name'] ?? ''),
@@ -174,50 +161,72 @@ final class InstallController
         }
         $this->draft->save($values);
 
-        return Response::redirect('/einrichten');
+        return Response::redirect('/einrichten/konto');
     }
 
     /** @param list<string> $errors */
-    private function userForm(array $errors, string $username = ''): Response
+    private function accountForm(Request $request, array $errors, int $status = 200): Response
     {
-        return $this->render('install/user', [
-            'title' => 'Einrichten',
-            'errors' => $errors,
-            'username' => $username,
-            'minLength' => AuthService::MIN_PASSWORD_LENGTH,
-        ]);
-    }
-
-    /** @param list<string> $errors */
-    private function totpForm(array $errors, int $status = 200): Response
-    {
-        $account = $this->draft->account();
-        if ($account === null) {
-            return Response::notFound();
-        }
+        $secret = $this->secret();
+        $username = trim($request->input('username'));
         $qr = null;
         try {
-            $qr = $this->qr->dataUri($this->totp->provisioningUri($account['secret'], $account['username'], 'Personal Hub'));
+            $qr = $this->qr->dataUri($this->totp->provisioningUri($secret, 'hub', 'Personal Hub'));
         } catch (\Throwable) {
             $errors[] = 'Der QR-Code konnte nicht erzeugt werden. Bitte den Schlüssel manuell eingeben.';
         }
 
-        return $this->render('install/totp', [
+        return $this->render('install/user', [
             'title' => 'Einrichten',
+            'csrf' => $this->csrf->token(),
             'errors' => $errors,
-            'secret' => $account['secret'],
+            'username' => $username,
+            'minLength' => AuthService::MIN_PASSWORD_LENGTH,
+            'secret' => $secret,
             'qr' => $qr,
         ], $status);
     }
 
-    private function submitUser(Request $request): Response
+    private function finish(Request $request): Response
     {
         $blocked = $this->guardAccount($request);
         if ($blocked !== null) {
             return $blocked;
         }
+        $database = $this->draft->get();
+        if ($database === null) {
+            return Response::redirect('/einrichten/datenbank');
+        }
         $username = trim($request->input('username'));
         $password = $request->input('password');
+        $errors = $this->accountErrors($username, $password);
+        if ($errors !== []) {
+            return $this->accountForm($request, $errors);
+        }
+        $secret = $this->secret();
+        if ($this->totp->verify($secret, $request->input('code'), time()) === null) {
+            return $this->accountForm($request, ['Der Code stimmt nicht.'], 401);
+        }
+        try {
+            $this->finisher->finish($database, $username, password_hash($password, PASSWORD_DEFAULT), $secret);
+        } catch (InstallException) {
+            return $this->accountForm($request, ['Die Einrichtung konnte nicht abgeschlossen werden. Es wurde keine Konfiguration geschrieben.']);
+        }
+        $secure = $this->session->secure();
+        $this->session->clear();
+
+        return Response::redirect('/login?eingerichtet=1')->withCookie(Session::NAME, '', [
+            'expires' => 1,
+            'path' => '/',
+            'secure' => $secure,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+
+    /** @return list<string> */
+    private function accountErrors(string $username, string $password): array
+    {
         $errors = [];
         if (preg_match('/^[A-Za-z0-9._-]{1,64}$/', $username) !== 1) {
             $errors[] = 'Der Benutzername darf Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich enthalten.';
@@ -227,59 +236,31 @@ final class InstallController
         } elseif (mb_strlen($password) > 200) {
             $errors[] = 'Das Passwort ist zu lang.';
         }
-        if ($errors !== []) {
-            return $this->userForm($errors, $username);
-        }
-        $this->draft->saveAccount($username, $password, $this->totp->generateSecret());
 
-        return Response::redirect('/einrichten');
+        return $errors;
     }
 
-    private function finish(Request $request): Response
+    private function secret(): string
     {
-        $blocked = $this->guardAccount($request);
-        if ($blocked !== null) {
-            return $blocked;
+        $current = $this->session->get(self::SECRET);
+        if (is_string($current) && $current !== '') {
+            return $current;
         }
-        $account = $this->draft->account();
-        $database = $this->draft->get();
-        if ($account === null || $database === null) {
-            return Response::notFound();
-        }
-        if ($this->totp->verify($account['secret'], $request->input('code'), time()) === null) {
-            return $this->totpForm(['Der Code stimmt nicht.'], 401);
-        }
-        try {
-            $result = $this->finisher->finish($database, $account['username'], $account['password_hash'], $account['secret']);
-        } catch (InstallException) {
-            return $this->totpForm(['Die Einrichtung konnte nicht abgeschlossen werden. Es wurde keine Konfiguration geschrieben.']);
-        }
-        $html = $this->view->render('install/done', [
-            'title' => 'Einrichtung abgeschlossen',
-            'bodyClass' => 'auth',
-            'username' => $result->username,
-            'cronUrl' => $result->cronUrl,
-            'cronUser' => $result->cronUser,
-            'cronPassword' => $result->cronPassword,
-        ]);
-        $secure = $this->session->secure();
-        $this->session->clear();
+        $secret = $this->totp->generateSecret();
+        $this->session->set(self::SECRET, $secret);
 
-        return Response::html($html)->withCookie(Session::NAME, '', [
-            'expires' => 1,
-            'path' => '/',
-            'secure' => $secure,
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
+        return $secret;
     }
 
     private function guardAccount(Request $request): ?Response
     {
+        if ($this->check->blocks($request)) {
+            return $this->checkPage($request);
+        }
         if (!$this->csrf->isValid($request)) {
             return new Response(403, "Ungültige Anfrage\n", ['Content-Type' => 'text/plain; charset=utf-8']);
         }
-        if ($this->session->get('install_unlocked') !== true || $this->check->problems() !== [] || !$this->draft->saved()) {
+        if (!$this->draft->saved()) {
             return Response::notFound();
         }
 
@@ -288,11 +269,11 @@ final class InstallController
 
     private function guardDatabase(Request $request): ?Response
     {
+        if ($this->check->blocks($request)) {
+            return $this->checkPage($request);
+        }
         if (!$this->csrf->isValid($request)) {
             return new Response(403, "Ungültige Anfrage\n", ['Content-Type' => 'text/plain; charset=utf-8']);
-        }
-        if ($this->session->get('install_unlocked') !== true || $this->check->problems() !== []) {
-            return Response::notFound();
         }
 
         return null;
@@ -311,11 +292,10 @@ final class InstallController
         $url = trim($request->input('url'));
         $timezone = trim($request->input('timezone'));
         $errors = [];
-        if ($host === '' || preg_match('/^[A-Za-z0-9.-]{1,253}$/', $host) !== 1) {
-            $errors[] = 'Bitte einen gültigen Host angeben.';
-        }
-        if (preg_match('/^\d{1,5}$/', $portText) !== 1 || (int) $portText < 1 || (int) $portText > 65535) {
-            $errors[] = 'Der Port muss zwischen 1 und 65535 liegen.';
+        $policy = new DatabaseHost(DatabaseHost::allowsRemote($this->root));
+        $accepted = $policy->accept($host, $portText);
+        if ($accepted === null) {
+            $errors[] = $policy->explain($host, $portText);
         }
         if ($name === '' || strlen($name) > 64) {
             $errors[] = 'Bitte einen Datenbanknamen angeben.';
@@ -343,8 +323,8 @@ final class InstallController
         }
 
         return ['errors' => $errors, 'values' => [
-            'host' => $host,
-            'port' => (int) $portText,
+            'host' => $accepted['host'] ?? $host,
+            'port' => $accepted['port'] ?? 0,
             'name' => $name,
             'user' => $user,
             'password' => $password,
@@ -367,38 +347,30 @@ final class InstallController
     {
         $host = $request->server['HTTP_HOST'] ?? '';
         if (!is_string($host) || preg_match('/^[A-Za-z0-9.-]+(?::\d{1,5})?$/', $host) !== 1) {
-            return '';
+            if (!is_string($host) || preg_match('/^\[[0-9A-Fa-f:]+\](?::\d{1,5})?$/', $host) !== 1) {
+                return '';
+            }
         }
 
-        return ($request->isHttps(false) ? 'https://' : 'http://') . $host;
+        return ($this->transport->isSecure($request) ? 'https://' : 'http://') . $host;
     }
 
-    private function submitCode(Request $request): Response
+    /** @param list<CheckLine> $lines */
+    private function hasRed(array $lines): bool
     {
-        if (!$this->csrf->isValid($request)) {
-            return new Response(403, "Ungültige Anfrage\n", ['Content-Type' => 'text/plain; charset=utf-8']);
-        }
-        $result = $this->code->check($request->input('code'), $request->ip());
-        if ($result === 'ok') {
-            $this->session->set('install_unlocked', true);
-            $this->session->regenerate();
-
-            return Response::redirect('/einrichten');
+        foreach ($lines as $line) {
+            if ($line->level === CheckLine::RED) {
+                return true;
+            }
         }
 
-        return $this->render('install/code', [
-            'title' => 'Einrichten',
-            'error' => $result === 'renewed'
-                ? 'Nach mehreren Fehlversuchen liegt ein neuer Code in der Datei. Bitte ihn erneut ablesen.'
-                : 'Der Code stimmt nicht.',
-        ], 401);
+        return false;
     }
 
     /** @param array<string, mixed> $data */
     private function render(string $template, array $data, int $status = 200): Response
     {
         $data += [
-            'csrf' => $this->csrf->token(),
             'bodyClass' => 'auth',
         ];
 
