@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leitstand Satz</title>
+    <link rel="stylesheet" href="proto.css">
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="index.html">Interaktion</a>
+        <nav aria-label="Prototypen">
+            <a href="index.html">Einstieg</a>
+            <a href="satz.html" aria-current="page">Satz</a>
+            <a href="lauf.html">Lauf</a>
+            <a href="rueckkehr.html">Rückkehr</a>
+            <a href="projekt.html">Projekt</a>
+            <a href="notiz.html">Notiz</a>
+            <a href="inbox.html">Inbox</a>
+            <a href="mobil.html">Mobil</a>
+        </nav>
+        <button class="theme" type="button" data-action="theme">Dunkel</button>
+    </header>
+    <main class="wrap">
+        <p class="kicker">Mittwoch · 2. Dezember · Woche 49</p>
+        <p class="clock">09:40</p>
+        <form class="capture" data-capture>
+            <label class="visually-hidden" for="cap">Erfassen</label>
+            <input id="cap" type="text" placeholder="Was geht dir durch den Kopf?" autocomplete="off">
+            <button class="iconbtn" type="button" aria-label="Diktieren">Sprechen</button>
+        </form>
+        <p class="meta" data-status></p>
+
+        <section class="block" aria-labelledby="jetzt">
+            <h2 id="jetzt">Jetzt</h2>
+            <div class="row">
+                <span class="when">11:00</span>
+                <span><span class="title">Fachbereichsrunde</span> <span class="meta">in 1 Std 20 Min · Arbeit</span></span>
+            </div>
+            <button class="fold" type="button" data-action="expand" aria-expanded="false" aria-controls="rest">
+                <span>Heute noch 14:30 Chorprobe · 18:00 Elternabend</span>
+                <span aria-hidden="true">+</span>
+            </button>
+            <div class="more" id="rest" hidden>
+                <p><span class="when">14:30</span> Chorprobe · Nebentätigkeit</p>
+                <p><span class="when">18:00</span> Elternabend · Privat</p>
+            </div>
+        </section>
+
+        <section class="block" aria-labelledby="handeln">
+            <h2 id="handeln">Handeln</h2>
+            <ul class="checks">
+                <li class="row">
+                    <span class="when">gestern</span>
+                    <button class="textbtn" type="button" data-action="panel" data-panel="aufgabe">Honorarnote abschicken <span class="badge">hoch</span></button>
+                    <button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Erledigt: Honorarnote abschicken"></button>
+                </li>
+                <li class="row">
+                    <span class="when">heute</span>
+                    <span class="title">Probenraum bestätigen</span>
+                    <button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Erledigt: Probenraum bestätigen"></button>
+                </li>
+            </ul>
+        </section>
+
+        <section class="block" aria-labelledby="wieder">
+            <h2 id="wieder">Wiedervorlage</h2>
+            <article class="sentence">
+                <p><a href="projekt.html">Brief an die Schule</a> <span class="meta">wartet, heute fällig</span><br>
+                <span class="quiet">Der Widerspruch liegt. Nächster Schritt: die Frist gegen den Termin halten.</span></p>
+            </article>
+            <button class="fold" type="button" data-action="expand" aria-expanded="false" aria-controls="wartet">
+                <span>1 weiteres Wartet · Steuerordner am 16. Dezember</span>
+                <span aria-hidden="true">+</span>
+            </button>
+            <div id="wartet" hidden>
+                <p class="sentence">Steuerordner · Wiedervorlage 16. Dezember</p>
+            </div>
+            <article class="sentence">
+                <p><a href="projekt.html">Werkstattkalender</a> <span class="badge">hoch</span> <span class="meta">seit 21 Tagen ruhig</span><br>
+                <span class="quiet">Der Abruf läuft. Nächster Schritt: die Agenda auf dem Handy gegen die Desktop-Woche legen.</span></p>
+            </article>
+        </section>
+
+        <section class="block" aria-labelledby="weiter">
+            <h2 id="weiter">Weiter</h2>
+            <p class="sentence"><a href="notiz.html">Lesekreis</a> <span class="quiet">Zwei Erzählungen auswählen. Gestern berührt.</span></p>
+        </section>
+
+        <section class="block" aria-labelledby="zuletzt">
+            <h2 id="zuletzt">Zuletzt</h2>
+            <p class="sentence"><a href="notiz.html">Textauswahl November</a> <span class="meta">Lesekreis · Notizen</span></p>
+        </section>
+
+        <section class="block" aria-labelledby="eingang">
+            <h2 id="eingang">Eingang</h2>
+            <p class="sentence"><a href="inbox.html">2 neue</a> <span class="quiet">Register für Beschlüsse</span></p>
+        </section>
+
+        <section class="block" aria-labelledby="code">
+            <h2 id="code">Code</h2>
+            <p class="sentence"><a href="projekt.html">werkstattkalender</a> <span class="quiet">Agenda auf schmalen Breiten ruhiger · gestern</span><br>
+            <span class="meta">Neuer Stand aus docs/stand-2026-12-01.md</span></p>
+        </section>
+    </main>
+
+    <button class="scrim" type="button" data-action="close" hidden aria-label="Panel schließen"></button>
+    <aside class="panel" id="aufgabe" hidden aria-labelledby="panel-title">
+        <button class="textbtn" type="button" data-action="close">Schließen</button>
+        <p class="kicker">Aufgabe · Lesekreis</p>
+        <h2 id="panel-title">Honorarnote abschicken</h2>
+        <p>Fällig gestern. Priorität hoch. Gehört zum Lesekreis, weil sie in dessen Aufgaben liegt.</p>
+        <button class="chip" type="button" data-action="snooze">Auf morgen</button>
+    </aside>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

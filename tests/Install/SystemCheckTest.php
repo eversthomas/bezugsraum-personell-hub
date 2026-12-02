@@ -23,8 +23,16 @@ final class SystemCheckTest extends TestCase
 
     protected function tearDown(): void
     {
-        @rmdir($this->dir . '/storage');
-        @rmdir($this->dir . '/config');
+        if (!is_dir($this->dir)) {
+            return;
+        }
+        $files = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($this->dir, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST,
+        );
+        foreach ($files as $file) {
+            $file->isDir() ? @rmdir($file->getPathname()) : @unlink($file->getPathname());
+        }
         @rmdir($this->dir);
     }
 
@@ -61,6 +69,56 @@ final class SystemCheckTest extends TestCase
         ]);
         self::assertTrue($this->has($closed, CheckLine::GREEN, 'config/ ist vom Web aus gesperrt'));
         self::assertTrue($this->has($closed, CheckLine::GREEN, 'mod_headers'));
+    }
+
+    public function testMissingHtaccessIsRedAndMentionsHiddenUploads(): void
+    {
+        mkdir($this->dir . '/public');
+        file_put_contents($this->dir . '/public/index.php', "<?php\n");
+        $bare = $this->check(PHP_VERSION_ID, static fn (): ?array => null);
+        $missing = $this->line($bare, CheckLine::RED, 'Es fehlen .htaccess-Dateien');
+        self::assertNotNull($missing);
+        self::assertStringContainsString('public/.htaccess', $missing->label);
+        self::assertStringContainsString('.htaccess', $missing->label);
+        self::assertStringContainsString('versteckte Dateien', $missing->detail);
+
+        foreach ([
+            '.htaccess',
+            'public/.htaccess',
+            'config/.htaccess',
+            'storage/.htaccess',
+            'bin/.htaccess',
+            'migrations/.htaccess',
+            'src/.htaccess',
+            'templates/.htaccess',
+            'vendor/.htaccess',
+        ] as $relative) {
+            $path = $this->dir . '/' . $relative;
+            if (!is_dir(dirname($path))) {
+                mkdir(dirname($path), 0700, true);
+            }
+            file_put_contents($path, "Require all denied\n");
+        }
+        $withoutOptional = $this->check(PHP_VERSION_ID, static fn (): ?array => null);
+        self::assertNotNull($this->line($withoutOptional, CheckLine::GREEN, '.htaccess-Dateien sind vorhanden'));
+
+        mkdir($this->dir . '/docs');
+        $docs = $this->check(PHP_VERSION_ID, static fn (): ?array => null);
+        $docsMissing = $this->line($docs, CheckLine::RED, 'docs/.htaccess');
+        self::assertNotNull($docsMissing);
+        self::assertStringContainsString('versteckte Dateien', $docsMissing->detail);
+    }
+
+    private function line(SystemCheck $check, string $level, string $needle): ?CheckLine
+    {
+        $request = new Request('GET', '/', server: ['HTTPS' => 'on', 'HTTP_HOST' => 'hub.example.test']);
+        foreach ($check->assess($request) as $line) {
+            if ($line->level === $level && str_contains($line->label, $needle)) {
+                return $line;
+            }
+        }
+
+        return null;
     }
 
     private function check(int $version, callable $probe): SystemCheck

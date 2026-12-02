@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mobil</title>
+    <link rel="stylesheet" href="gestalt.css">
+</head>
+<body>
+    <main class="phonepage">
+        <p class="meta">PWA, Daumenbereich unten. <button class="btn" type="button" data-action="theme">Dunkel</button></p>
+        <div class="phone">
+            <header>
+                <div class="captureline">
+                    <button class="iconbtn" type="button" data-action="sheet" aria-label="Menü"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                    <form class="search" role="search">
+                        <label class="visually-hidden" for="q">Suche</label>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input id="q" data-search type="search" placeholder="Suchen" autocomplete="off">
+                        <div class="searchpop" id="searchpop" hidden></div>
+                    </form>
+                </div>
+            </header>
+            <div class="mbody">
+                <section class="card">
+                    <h2>Jetzt</h2>
+                    <p class="meta"><span class="dot dot--work"></span> 11:00 Fachbereichsrunde</p>
+                    <p class="countdown">1:20</p>
+                    <button class="fold" type="button" data-action="expand" aria-expanded="false" aria-controls="rest">Heute noch: Chorprobe · Elternabend</button>
+                    <div id="rest" hidden>
+                        <p>14:30 Chorprobe</p>
+                        <p>18:00 Elternabend</p>
+                    </div>
+                </section>
+                <section class="card">
+                    <h2>Zuletzt</h2>
+                    <a class="mini" href="notiz.html"><strong>Textauswahl November</strong><span class="path">Lesekreis › Notizen</span></a>
+                    <a class="mini" href="projekt.html"><strong>Werkstattkalender</strong><span class="path">seit 21 Tagen ruhig</span></a>
+                </section>
+            </div>
+            <form class="dock" data-capture>
+                <label class="visually-hidden" for="hold">Festhalten</label>
+                <input id="hold" type="text" placeholder="Festhalten …" autocomplete="off">
+                <button class="iconbtn" type="button" aria-label="Diktieren"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3"/></svg></button>
+                <button class="iconbtn" type="submit" aria-label="Als Aufgabe"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></button>
+                <button class="iconbtn" type="button" aria-label="Foto"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v10H4z"/><circle cx="12" cy="13" r="3"/></svg></button>
+            </form>
+            <nav class="sheet" id="sheet" hidden aria-label="Menü">
+                <a href="leitstand.html">Leitstand</a>
+                <a href="projekt.html">Projekte</a>
+                <a href="notiz.html">Notizen</a>
+                <a href="inbox.html">Inbox</a>
+                <a href="kalender.html">Kalender</a>
+                <button class="btn" type="button" data-action="sheet">Schließen</button>
+            </nav>
+        </div>
+    </main>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

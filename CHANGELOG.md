@@ -4,7 +4,7 @@
 
 ### Added
 
-- Installation ohne Einrichtungscode. Der Dokumentenstamm darf der Projektordner oder `public/` sein. PHP 8.3 und neuer ist in der Systemprüfung grün. Die CI prüft zusätzlich PHP 8.4.
+- Installation ohne Einrichtungscode. Der Dokumentenstamm darf der Projektordner oder `public/` sein. PHP 8.3 und neuer ist in der Systemprüfung grün. Fehlende `.htaccess`-Dateien stoppen sie, weil manche FTP-Programme versteckte Dateien auslassen. Die CI prüft zusätzlich PHP 8.4.
 - Datenbank-Host nur lokal (`localhost`, `127.0.0.1`, `::1`, auch mit Port, oder ein Unix-Socket), außer die leere Datei `storage/allow-remote-db` liegt. Der Abschluss löscht sie.
 - Angemeldete Seitenaufrufe starten die Cron-Aufträge frühestens alle fünf Minuten, nachdem die Antwort raus ist. Pünktlich bleibt der echte Cron. Der letzte Lauf steht unter „Sicherheit“.
 

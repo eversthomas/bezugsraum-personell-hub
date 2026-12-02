@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notiz</title>
+    <link rel="stylesheet" href="gestalt.css">
+</head>
+<body>
+    <div class="app">
+        <nav class="rail" aria-label="Hauptbereiche">
+            <a class="rail__btn" href="leitstand.html" data-tip="Leitstand" aria-label="Leitstand"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg></a>
+            <a class="rail__btn" href="projekt.html" data-tip="Projekte" aria-label="Projekte"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a>
+            <a class="rail__btn" href="notiz.html" data-tip="Notizen" aria-current="page" aria-label="Notizen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 14.5z"/></svg></a>
+            <a class="rail__btn" href="leitstand.html#handeln" data-tip="Aufgaben" aria-label="Aufgaben"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></a>
+            <a class="rail__btn" href="inbox.html" data-tip="Inbox" aria-label="Inbox, 2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3H10l-2-3H2"/><path d="M5.5 5.5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg><span class="rail__count">2</span></a>
+            <a class="rail__btn" href="kalender.html" data-tip="Kalender" aria-label="Kalender"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></a>
+            <a class="rail__btn rail__end" href="index.html#annahmen" data-tip="Überblick" aria-label="Überblick"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></a>
+        </nav>
+        <aside class="nav" aria-label="Notizbücher">
+            <h2>Notizbücher</h2>
+            <ul class="tree">
+                <li><span class="pathrow"><span class="dot dot--work"></span> Werkstattkalender</span></li>
+                <li class="sub"><button type="button" data-action="page" data-target="kanten">Offene Kanten</button></li>
+                <li><span class="pathrow"><span class="dot dot--side"></span> Lesekreis</span></li>
+                <li class="sub"><button type="button" data-action="page" data-target="text" aria-current="page">Textauswahl November</button></li>
+                <li><span class="pathrow"><span class="dot dot--private"></span> Nachschlagen</span></li>
+                <li class="sub"><button type="button" data-action="page" data-target="chor">Chortermine</button></li>
+                <li><span class="pathrow">Unsortiert</span></li>
+            </ul>
+        </aside>
+        <div class="main">
+            <header class="bar">
+                <button class="iconbtn" type="button" data-action="toggle-nav" aria-label="Navigation ein- oder ausklappen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M9 5v14"/></svg></button>
+                <p class="crumb">Notizen · <strong>Textauswahl November</strong></p>
+                <form class="search" role="search">
+                    <label class="visually-hidden" for="q">Suche</label>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input id="q" data-search type="search" placeholder="Suchen" autocomplete="off">
+                    <div class="searchpop" id="searchpop" hidden></div>
+                </form>
+                <button class="btn btn--accent" type="button" data-action="capture">Festhalten</button>
+                <button class="iconbtn" type="button" data-action="toggle-context" aria-label="Kalenderspalte ein- oder ausklappen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M15 5v14"/></svg></button>
+                <button class="btn" type="button" data-action="theme">Dunkel</button>
+            </header>
+            <div class="stage">
+                <article class="card editor" data-page="text">
+                    <a class="projectchip" href="projekt.html"><span class="dot dot--side"></span> Lesekreis · aktiv</a>
+                    <div class="pagehead">
+                        <h1>Textauswahl November</h1>
+                        <p class="path">Lesekreis › Notizen › Textauswahl November · bearbeitet vor 2 Std.</p>
+                    </div>
+                    <div class="toolbar" role="toolbar" aria-label="Werkzeugleiste">
+                        <button class="btn" type="button">Überschrift</button>
+                        <button class="btn" type="button">Fett</button>
+                        <button class="btn" type="button">Kursiv</button>
+                        <button class="btn" type="button">Liste</button>
+                        <button class="btn" type="button">Checkliste</button>
+                        <button class="btn" type="button">Link</button>
+                        <button class="btn" type="button">Zitat</button>
+                    </div>
+                    <p>Für das dritte Treffen fehlen noch zwei kurze Texte. Einer soll mündlich funktionieren, einer zum Nachlesen zu Hause.</p>
+                    <div class="checkline">
+                        <button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Ein Text, der mündlich trägt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>
+                        <span class="label">Ein Text, der mündlich trägt</span>
+                    </div>
+                    <div class="checkline">
+                        <button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Ein Text zum Nachlesen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>
+                        <span class="label">Ein Text zum Nachlesen</span>
+                        <button class="btn promote" type="button" data-action="promote">Zur Aufgabe machen</button>
+                    </div>
+                    <p class="meta">Automatisch gespeichert. Die Kästen sind eine Annahme.</p>
+                </article>
+                <article class="card editor" data-page="kanten" hidden>
+                    <a class="projectchip" href="projekt.html"><span class="dot dot--work"></span> Werkstattkalender · ruht</a>
+                    <div class="pagehead">
+                        <h1>Offene Kanten</h1>
+                        <p class="path">Werkstattkalender › Notizen › Offene Kanten</p>
+                    </div>
+                    <p>Die Agenda auf schmalen Breiten ist ruhiger. Offen ist der Haken in der Wochenzeile.</p>
+                    <p class="meta">Automatisch gespeichert.</p>
+                </article>
+                <article class="card editor" data-page="chor" hidden>
+                    <div class="pagehead">
+                        <h1>Chortermine</h1>
+                        <p class="path">Nachschlagen › Notizen › Chortermine</p>
+                    </div>
+                    <p>Proben mittwochs, außer in den Schulferien. Kein Projekt.</p>
+                    <p class="meta">Automatisch gespeichert.</p>
+                </article>
+            </div>
+        </div>
+        <aside class="context" aria-label="Heute">
+            <h2>Heute</h2>
+            <ol class="dayline">
+                <li class="now"><span>09:40</span><span class="dot"></span><span>jetzt</span></li>
+                <li><span>11:00</span><span class="dot dot--work"></span><span>Fachbereichsrunde</span></li>
+                <li><span>14:30</span><span class="dot dot--side"></span><span>Chorprobe</span></li>
+                <li><span>18:00</span><span class="dot dot--private"></span><span>Elternabend</span></li>
+            </ol>
+            <p class="meta">Annahme: Kalender am Rand.</p>
+        </aside>
+    </div>
+    <form class="card composer" id="composer" data-capture hidden>
+        <label class="visually-hidden" for="composer-text">Festhalten</label>
+        <textarea id="composer-text" placeholder="Was geht dir durch den Kopf?"></textarea>
+        <div class="choice">
+            <button class="btn btn--accent" type="submit">Festhalten</button>
+            <button class="btn" type="button" data-action="close">Schließen</button>
+        </div>
+    </form>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

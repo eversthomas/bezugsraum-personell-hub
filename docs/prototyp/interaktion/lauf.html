@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leitstand Lauf</title>
+    <link rel="stylesheet" href="proto.css">
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="index.html">Interaktion</a>
+        <nav aria-label="Prototypen">
+            <a href="index.html">Einstieg</a>
+            <a href="satz.html">Satz</a>
+            <a href="lauf.html" aria-current="page">Lauf</a>
+            <a href="rueckkehr.html">Rückkehr</a>
+            <a href="projekt.html">Projekt</a>
+            <a href="notiz.html">Notiz</a>
+            <a href="inbox.html">Inbox</a>
+            <a href="mobil.html">Mobil</a>
+        </nav>
+        <button class="theme" type="button" data-action="theme">Dunkel</button>
+    </header>
+    <main class="wrap wrap--wide">
+        <p class="kicker">Mittwoch · 2. Dezember · der Tag als Faden</p>
+        <form class="capture" data-capture>
+            <label class="visually-hidden" for="cap">Erfassen</label>
+            <input id="cap" type="text" placeholder="Was geht dir durch den Kopf?" autocomplete="off">
+            <button class="iconbtn" type="button" aria-label="Diktieren">Sprechen</button>
+        </form>
+        <p class="meta" data-status></p>
+        <div class="spine">
+            <ol class="hours">
+                <li class="hour hour--quiet"><span class="when">09</span><span class="quiet">jetzt · frei bis 11:00</span></li>
+                <li class="hour hour--quiet"><span class="when">10</span><span class="quiet">frei</span></li>
+                <li class="hour"><span class="when">11:00</span><span class="title">Fachbereichsrunde</span><span class="meta">1 Std 30 Min</span></li>
+                <li class="hour hour--quiet"><span class="when">12</span><span class="quiet">frei</span></li>
+                <li class="hour hour--quiet"><span class="when">13</span><span class="quiet">frei</span></li>
+                <li class="hour"><span class="when">14:30</span><span class="title">Chorprobe</span><span class="meta">Nebentätigkeit</span></li>
+                <li class="hour hour--quiet"><span class="when">16</span><span class="quiet">frei</span></li>
+                <li class="hour hour--quiet"><span class="when">17</span><span class="quiet">frei</span></li>
+                <li class="hour"><span class="when">18:00</span><span class="title">Elternabend</span><span class="meta">Privat</span></li>
+                <li class="hour hour--quiet"><span class="when">19</span><span class="quiet">danach nichts</span></li>
+            </ol>
+            <aside>
+                <section class="block" aria-labelledby="handeln">
+                    <h2 id="handeln">Handeln, ohne Uhrzeit</h2>
+                    <ul class="checks">
+                        <li class="sentence">
+                            <span class="title">Honorarnote abschicken <span class="badge">hoch</span></span>
+                            <button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Erledigt: Honorarnote abschicken"></button>
+                        </li>
+                        <li class="sentence">
+                            <span class="title">Probenraum bestätigen</span>
+                            <button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Erledigt: Probenraum bestätigen"></button>
+                        </li>
+                    </ul>
+                </section>
+                <section class="block">
+                    <h2>Unter dem Abend</h2>
+                    <p class="sentence"><a href="projekt.html">Brief an die Schule</a> <span class="quiet">wartet, heute. Frist gegen den Termin halten.</span></p>
+                    <p class="sentence"><a href="projekt.html">Werkstattkalender</a> <span class="quiet">seit 21 Tagen. Agenda auf dem Handy prüfen.</span></p>
+                    <p class="meta">Steuerordner wartet bis 16. Dezember.</p>
+                    <p class="sentence"><a href="inbox.html">2 in der Inbox</a></p>
+                    <p class="sentence"><a href="notiz.html">Zuletzt: Textauswahl November</a></p>
+                </section>
+            </aside>
+        </div>
+    </main>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

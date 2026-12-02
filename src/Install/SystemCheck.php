@@ -15,6 +15,24 @@ final class SystemCheck
     /** @var list<string> */
     public const EXTENSIONS = ['pdo_mysql', 'sodium', 'gd', 'intl', 'curl', 'mbstring', 'openssl'];
 
+    /**
+     * Immer erwartet, sobald public/index.php da ist.
+     * tests/ und docs/ nur, wenn der Ordner existiert: das Release-ZIP lässt sie weg.
+     *
+     * @var list<string>
+     */
+    private const HTACCESS_FILES = [
+        '.htaccess',
+        'public/.htaccess',
+        'config/.htaccess',
+        'storage/.htaccess',
+        'bin/.htaccess',
+        'migrations/.htaccess',
+        'src/.htaccess',
+        'templates/.htaccess',
+        'vendor/.htaccess',
+    ];
+
     /** @var (callable(string): bool)|null */
     private $loaded;
 
@@ -78,6 +96,10 @@ final class SystemCheck
             );
         }
         $lines[] = $this->closedDirectory($request);
+        $htaccess = $this->htaccessFiles();
+        if ($htaccess !== null) {
+            $lines[] = $htaccess;
+        }
         $lines[] = $this->headers($request);
 
         return $lines;
@@ -105,6 +127,34 @@ final class SystemCheck
             'Das Verzeichnis ' . $directory . '/ fehlt oder ist nicht beschreibbar.',
             CheckLine::RED,
             'Per FTP dem Ordner ' . $directory . '/ Schreibrecht für PHP geben.',
+        );
+    }
+
+    private function htaccessFiles(): ?CheckLine
+    {
+        if (!is_file($this->root . '/public/index.php')) {
+            return null;
+        }
+        $expected = self::HTACCESS_FILES;
+        foreach (['tests', 'docs'] as $directory) {
+            if (is_dir($this->root . '/' . $directory)) {
+                $expected[] = $directory . '/.htaccess';
+            }
+        }
+        $missing = [];
+        foreach ($expected as $relative) {
+            if (!is_file($this->root . '/' . $relative)) {
+                $missing[] = $relative;
+            }
+        }
+        if ($missing === []) {
+            return new CheckLine('.htaccess-Dateien sind vorhanden', CheckLine::GREEN, '');
+        }
+
+        return new CheckLine(
+            'Es fehlen .htaccess-Dateien: ' . implode(', ', $missing) . '.',
+            CheckLine::RED,
+            'Manche FTP-Programme laden versteckte Dateien nicht hoch. Die fehlenden Dateien erneut hochladen.',
         );
     }
 

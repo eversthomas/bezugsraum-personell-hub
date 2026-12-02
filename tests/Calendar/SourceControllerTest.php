@@ -5,14 +5,21 @@ declare(strict_types=1);
 namespace Tests\Calendar;
 
 use App\Auth\UserRepository;
+use App\Calendar\CalendarService;
+use App\Calendar\EventRepository;
 use App\Calendar\HostResolver;
 use App\Calendar\HttpResponse;
 use App\Calendar\HttpTransport;
+use App\Calendar\IcsFetcher;
+use App\Calendar\IcsParser;
+use App\Calendar\SourceRepository;
+use App\Calendar\UrlGuard;
 use App\Core\Config;
 use App\Core\Crypto;
 use App\Core\Csrf;
 use App\Core\Db;
 use App\Core\Kernel;
+use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
@@ -176,6 +183,19 @@ final class SourceControllerTest extends DbTestCase
     public function testApiTestEndpoint(): void
     {
         $this->login();
+        // Die Beispieldatei hat feste Termine im Herbst 2026. Gezählt wird das Fenster −30/+90 Tage.
+        $c = $this->kernel->container();
+        $guard = $c->get(UrlGuard::class);
+        $c->instance(CalendarService::class, new CalendarService(
+            $c->get(SourceRepository::class),
+            $c->get(EventRepository::class),
+            $c->get(IcsFetcher::class),
+            $guard,
+            $c->get(IcsParser::class),
+            $c->get(Crypto::class),
+            $c->get(Logger::class),
+            static fn (): int => (int) strtotime('2026-11-05 08:00:00 UTC'),
+        ));
         $this->transport->push($this->ics());
         $ok = $this->call('POST', '/api/v1/calendar/test', ['url' => self::URL]);
         self::assertSame(200, $ok->status);

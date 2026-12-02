@@ -1,0 +1,79 @@
+/* Personal Hub, Gestaltungsprototyp. Werte stehen auch in tokens.md. */
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    src: url("../../../public/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --bg: #f3efe8;
+    --surface: #fffcf8;
+    --surface-2: #f7f3ec;
+    --ink: #1c1917;
+    --ink-2: #44403c;
+    --muted: #57534e;
+    --line: rgba(48, 36, 24, 0.12);
+    --accent: #31486f;
+    --accent-fg: #f7f4ef;
+    --shadow: 0 1px 2px rgba(48, 36, 24, 0.04), 0 14px 36px rgba(48, 36, 24, 0.06);
+    --shadow-hover: 0 2px 6px rgba(48, 36, 24, 0.05), 0 18px 44px rgba(48, 36, 24, 0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --text-sm: 0.8125rem;
+    --text: 1rem;
+    --text-md: 1.0625rem;
+    --text-lg: 1.25rem;
+    --title: 1.75rem;
+    --display: 2.75rem;
+    --ease: 180ms ease;
+    --work: #2f5fad;
+    --gremium: #a34b1c;
+    --side: #6d4ea8;
+    --private: #2f7d4a;
+    --rail: 68px;
+    --nav: 248px;
+    --context: 280px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #141210;
+        --surface: #221f1c;
+        --surface-2: #2a2622;
+        --ink: #f5f0e8;
+        --ink-2: #ddd6cb;
+        --muted: #c4bdb2;
+        --line: rgba(255, 244, 230, 0.12);
+        --accent: #d7e0f2;
+        --accent-fg: #1a1814;
+        --shadow: none;
+        --shadow-hover: none;
+    }
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141210;
+    --surface: #221f1c;
+    --surface-2: #2a2622;
+    --ink: #f5f0e8;
+    --ink-2: #ddd6cb;
+    --muted: #c4bdb2;
+    --line: rgba(255, 244, 230, 0.12);
+    --accent: #d7e0f2;
+    --accent-fg: #1a1814;
+    --shadow: none;
+    --shadow-hover: none;
+}

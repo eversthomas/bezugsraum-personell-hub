@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inbox</title>
+    <link rel="stylesheet" href="gestalt.css">
+</head>
+<body>
+    <div class="app">
+        <nav class="rail" aria-label="Hauptbereiche">
+            <a class="rail__btn" href="leitstand.html" data-tip="Leitstand" aria-label="Leitstand"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg></a>
+            <a class="rail__btn" href="projekt.html" data-tip="Projekte" aria-label="Projekte"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a>
+            <a class="rail__btn" href="notiz.html" data-tip="Notizen" aria-label="Notizen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 14.5z"/></svg></a>
+            <a class="rail__btn" href="leitstand.html#handeln" data-tip="Aufgaben" aria-label="Aufgaben"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></a>
+            <a class="rail__btn" href="inbox.html" data-tip="Inbox" aria-current="page" aria-label="Inbox, 2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3H10l-2-3H2"/><path d="M5.5 5.5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg><span class="rail__count">2</span></a>
+            <a class="rail__btn" href="kalender.html" data-tip="Kalender" aria-label="Kalender"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></a>
+            <a class="rail__btn rail__end" href="index.html#annahmen" data-tip="Überblick" aria-label="Überblick"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></a>
+        </nav>
+        <aside class="nav" aria-label="Eingang">
+            <h2>Eingang</h2>
+            <p class="meta">Zuerst festhalten. Ablegen ist der nächste Tipp, nicht das Formular davor.</p>
+        </aside>
+        <div class="main">
+            <header class="bar">
+                <button class="iconbtn" type="button" data-action="toggle-nav" aria-label="Navigation ein- oder ausklappen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M9 5v14"/></svg></button>
+                <p class="crumb"><strong>Inbox</strong></p>
+                <form class="search" role="search">
+                    <label class="visually-hidden" for="q">Suche</label>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input id="q" data-search type="search" placeholder="Suchen" autocomplete="off">
+                    <div class="searchpop" id="searchpop" hidden></div>
+                </form>
+                <button class="btn btn--accent" type="button" data-action="capture">Festhalten</button>
+                <button class="iconbtn" type="button" data-action="toggle-context" aria-label="Kalenderspalte ein- oder ausklappen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M15 5v14"/></svg></button>
+                <button class="btn" type="button" data-action="theme">Dunkel</button>
+            </header>
+            <div class="stage">
+                <div class="stack">
+                    <article class="card item">
+                        <p class="meta">Heute, 8:12 · Text</p>
+                        <h2>Register für Beschlüsse</h2>
+                        <p>Beim Lesen kam die Idee, Beschlüsse als eigene Seiten zu sehen. Noch kein Ort.</p>
+                        <div class="choice">
+                            <button class="btn btn--accent" type="button" data-action="sort" data-kind="Aufgabe"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> Aufgabe</button>
+                            <button class="btn btn--quiet" type="button" data-action="sort" data-kind="Seite in Unsortiert"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 14.5z"/></svg> Seite</button>
+                            <button class="btn" type="button" data-action="more">Mehr</button>
+                            <button class="btn" type="button" data-action="remove">Löschen</button>
+                        </div>
+                        <div class="morebox" hidden>
+                            <p class="meta">Optional, und erst jetzt: Priorität normal, ohne Datum, ohne Projekt.</p>
+                        </div>
+                    </article>
+                    <article class="card item">
+                        <p class="meta">Gestern · Foto</p>
+                        <h2>Probenplan an der Pinnwand</h2>
+                        <p>Vier Termine, einer davon kollidiert mit dem Elternabend.</p>
+                        <div class="choice">
+                            <button class="btn btn--accent" type="button" data-action="sort" data-kind="Aufgabe"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg> Aufgabe</button>
+                            <button class="btn btn--quiet" type="button" data-action="sort" data-kind="Seite in Unsortiert"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 14.5z"/></svg> Seite</button>
+                            <button class="btn" type="button" data-action="remove">Löschen</button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+        <aside class="context" aria-label="Heute">
+            <h2>Heute</h2>
+            <ol class="dayline">
+                <li class="now"><span>09:40</span><span class="dot"></span><span>jetzt</span></li>
+                <li><span>11:00</span><span class="dot dot--work"></span><span>Fachbereichsrunde</span></li>
+                <li><span>14:30</span><span class="dot dot--side"></span><span>Chorprobe</span></li>
+                <li><span>18:00</span><span class="dot dot--private"></span><span>Elternabend</span></li>
+            </ol>
+        </aside>
+    </div>
+    <form class="card composer" id="composer" data-capture hidden>
+        <label class="visually-hidden" for="composer-text">Festhalten</label>
+        <textarea id="composer-text" placeholder="Was geht dir durch den Kopf?"></textarea>
+        <div class="choice">
+            <button class="btn btn--accent" type="submit">Festhalten</button>
+            <button class="btn" type="button" data-action="close">Schließen</button>
+        </div>
+    </form>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

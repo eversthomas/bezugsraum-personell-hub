@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notizbuch</title>
+    <link rel="stylesheet" href="proto.css">
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="index.html">Interaktion</a>
+        <nav aria-label="Prototypen">
+            <a href="index.html">Einstieg</a>
+            <a href="satz.html">Satz</a>
+            <a href="lauf.html">Lauf</a>
+            <a href="rueckkehr.html">Rückkehr</a>
+            <a href="projekt.html">Projekt</a>
+            <a href="notiz.html" aria-current="page">Notiz</a>
+            <a href="inbox.html">Inbox</a>
+            <a href="mobil.html">Mobil</a>
+        </nav>
+        <button class="theme" type="button" data-action="theme">Dunkel</button>
+    </header>
+    <main class="wrap wrap--wide">
+        <div class="layout">
+            <nav class="side" aria-label="Notizbücher">
+                <p class="kicker">Notizbücher</p>
+                <button class="navbtn" type="button" data-action="move" data-notebook="Lesekreis" aria-pressed="true">Lesekreis <span class="meta">Projekt</span></button>
+                <button class="navbtn" type="button" data-action="move" data-notebook="Werkstattkalender" aria-pressed="false">Werkstattkalender <span class="meta">Projekt</span></button>
+                <button class="navbtn" type="button" data-action="move" data-notebook="Nachschlagen" aria-pressed="false">Nachschlagen</button>
+                <button class="navbtn" type="button" data-action="move" data-notebook="Unsortiert" aria-pressed="false">Unsortiert</button>
+                <p class="meta">Verschieben ist die Zuordnung. Ein zweites Projektfeld gibt es nicht.</p>
+            </nav>
+            <article class="note">
+                <p class="conflict">Auf dem anderen Gerät neuer. Neu laden, der hiesige Entwurf bleibt bis dahin stehen.</p>
+                <p class="kicker">Liegt in <span data-home>Lesekreis</span> · Abschnitt Notizen</p>
+                <h1>Textauswahl November</h1>
+                <div class="toolbar" role="toolbar" aria-label="Werkzeugleiste">
+                    <button type="button">Fett</button>
+                    <button type="button">Liste</button>
+                    <button type="button">Link</button>
+                    <button type="button" data-action="checklist" aria-pressed="false">Kästen</button>
+                </div>
+                <p>Für das dritte Treffen fehlen noch zwei kurze Texte. Einer soll mündlich funktionieren, einer zum Nachlesen zu Hause.</p>
+                <p class="meta">Automatisch gesichert. Der erste Abschnitt eines neuen Notizbuchs hieße „Notizen“ und wäre schon da.</p>
+                <ul class="checks" id="checks" hidden>
+                    <li><button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Kasten: Text mündlich"></button> Ein Text, der mündlich trägt</li>
+                    <li><button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Kasten: Text zum Nachlesen"></button> Ein Text zum Nachlesen <button class="textbtn" type="button" data-action="promote">Zur Aufgabe machen</button></li>
+                </ul>
+                <p class="meta">Die Kästen sind der offene Vergleich. Ein Haken hier erinnert nicht und wiederholt sich nicht. „Zur Aufgabe machen“ erzeugt die Aufgabe einmal.</p>
+                <p><a href="projekt.html">Zum Projekt Lesekreis</a></p>
+            </article>
+        </div>
+    </main>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

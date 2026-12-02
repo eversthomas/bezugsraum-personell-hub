@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kalender</title>
+    <link rel="stylesheet" href="gestalt.css">
+</head>
+<body>
+    <div class="app">
+        <nav class="rail" aria-label="Hauptbereiche">
+            <a class="rail__btn" href="leitstand.html" data-tip="Leitstand" aria-label="Leitstand"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg></a>
+            <a class="rail__btn" href="projekt.html" data-tip="Projekte" aria-label="Projekte"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></a>
+            <a class="rail__btn" href="notiz.html" data-tip="Notizen" aria-label="Notizen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 14.5z"/></svg></a>
+            <a class="rail__btn" href="leitstand.html#handeln" data-tip="Aufgaben" aria-label="Aufgaben"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></a>
+            <a class="rail__btn" href="inbox.html" data-tip="Inbox" aria-label="Inbox, 2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3H10l-2-3H2"/><path d="M5.5 5.5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg><span class="rail__count">2</span></a>
+            <a class="rail__btn" href="kalender.html" data-tip="Kalender" aria-current="page" aria-label="Kalender"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></a>
+            <a class="rail__btn rail__end" href="index.html#annahmen" data-tip="Überblick" aria-label="Überblick"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></a>
+        </nav>
+        <aside class="nav" aria-label="Quellen">
+            <h2>Quellen</h2>
+            <ul class="tree">
+                <li><span class="pathrow"><span class="dot dot--work"></span> Arbeit</span></li>
+                <li><span class="pathrow"><span class="dot dot--gremium"></span> Gremium</span></li>
+                <li><span class="pathrow"><span class="dot dot--side"></span> Nebentätigkeit</span></li>
+                <li><span class="pathrow"><span class="dot dot--private"></span> Privat</span></li>
+            </ul>
+        </aside>
+        <div class="main">
+            <header class="bar">
+                <button class="iconbtn" type="button" data-action="toggle-nav" aria-label="Navigation ein- oder ausklappen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M9 5v14"/></svg></button>
+                <p class="crumb"><strong>Kalender</strong> · Woche 49</p>
+                <form class="search" role="search">
+                    <label class="visually-hidden" for="q">Suche</label>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input id="q" data-search type="search" placeholder="Suchen" autocomplete="off">
+                    <div class="searchpop" id="searchpop" hidden></div>
+                </form>
+                <button class="btn btn--accent" type="button" data-action="capture">Festhalten</button>
+                <button class="btn" type="button" data-action="theme">Dunkel</button>
+            </header>
+            <div class="stage">
+                <div class="card cal" data-view="woche">
+                    <div class="views" role="group" aria-label="Ansicht">
+                        <button class="btn" type="button" data-action="view" data-view="tag" aria-pressed="false">Tag</button>
+                        <button class="btn" type="button" data-action="view" data-view="woche" aria-pressed="true">Woche</button>
+                        <button class="btn" type="button" data-action="view" data-view="zwei" aria-pressed="false">2 Wochen</button>
+                        <button class="btn" type="button" data-action="view" data-view="vier" aria-pressed="false">4 Wochen</button>
+                        <button class="btn" type="button" data-action="view" data-view="agenda" aria-pressed="false">Agenda</button>
+                    </div>
+                    <div class="week" aria-label="Woche vom 30. November">
+                        <div class="week__hours" aria-hidden="true">
+                            <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span>
+                        </div>
+                        <div class="daycol"><span class="dh">Mo 30</span></div>
+                        <div class="daycol"><span class="dh">Di 1</span></div>
+                        <div class="daycol daycol--today">
+                            <span class="dh">Mi 2</span>
+                            <button class="ev ev--work ev--h11" type="button" data-action="event" data-title="Fachbereichsrunde">11:00 Fachbereichsrunde</button>
+                            <button class="ev ev--side ev--h14" type="button" data-action="event" data-title="Chorprobe">14:30 Chorprobe</button>
+                            <button class="ev ev--private ev--h18" type="button" data-action="event" data-title="Elternabend">18:00 Elternabend</button>
+                        </div>
+                        <div class="daycol"><span class="dh">Do 3</span></div>
+                        <div class="daycol"><span class="dh">Fr 4</span></div>
+                        <div class="daycol"><span class="dh">Sa 5</span></div>
+                        <div class="daycol"><span class="dh">So 6</span></div>
+                    </div>
+                    <div class="alt alt-two">
+                        <div class="cells">
+                            <div class="cell"><strong>Mo 30</strong></div>
+                            <div class="cell"><strong>Di 1</strong></div>
+                            <div class="cell"><strong>Mi 2</strong><span class="dot dot--work"></span> 11:00 Fachbereich<br><span class="dot dot--side"></span> 14:30 Chor<br><span class="dot dot--private"></span> 18:00 Eltern</div>
+                            <div class="cell"><strong>Do 3</strong></div>
+                            <div class="cell"><strong>Fr 4</strong></div>
+                            <div class="cell"><strong>Sa 5</strong></div>
+                            <div class="cell"><strong>So 6</strong></div>
+                            <div class="cell"><strong>Mo 7</strong></div>
+                            <div class="cell"><strong>Di 8</strong></div>
+                            <div class="cell"><strong>Mi 9</strong><span class="dot dot--side"></span> Chorprobe</div>
+                            <div class="cell"><strong>Do 10</strong></div>
+                            <div class="cell"><strong>Fr 11</strong></div>
+                            <div class="cell"><strong>Sa 12</strong></div>
+                            <div class="cell"><strong>So 13</strong></div>
+                        </div>
+                    </div>
+                    <div class="alt alt-four">
+                        <p class="meta">Vier Wochen, nur die Tage mit Terminen sind beschriftet. Der Rest bleibt leer, damit das Raster nicht zur Liste wird.</p>
+                        <div class="cells">
+                            <div class="cell"><strong>2</strong> drei Termine</div>
+                            <div class="cell"><strong>9</strong> Chorprobe</div>
+                            <div class="cell"><strong>16</strong></div>
+                            <div class="cell"><strong>23</strong></div>
+                        </div>
+                    </div>
+                    <ul class="alt alt-agenda agenda">
+                        <li><span class="dot dot--work"></span> Heute 11:00 Fachbereichsrunde · Arbeit</li>
+                        <li><span class="dot dot--side"></span> Heute 14:30 Chorprobe · Nebentätigkeit</li>
+                        <li><span class="dot dot--private"></span> Heute 18:00 Elternabend · Privat</li>
+                        <li><span class="dot dot--side"></span> Mi 9, 14:30 Chorprobe</li>
+                    </ul>
+                    <p class="meta">Nur gelesen. Neue Termine entstehen in den Ursprungskonten.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="scrim" type="button" data-action="close" hidden aria-label="Panel schließen"></button>
+    <aside class="panel" id="termin" hidden aria-labelledby="termin-title">
+        <button class="btn" type="button" data-action="close">Schließen</button>
+        <p class="meta">Heute · Arbeit</p>
+        <h2 id="termin-title">Fachbereichsrunde</h2>
+        <p>11:00 bis 12:30. Raum steht in der Quelle, hier nur der Titel.</p>
+        <button class="btn btn--accent" type="button" data-action="note-for-event">Notiz zu diesem Termin</button>
+        <p class="meta">Annahme: eine Seite kann an einem Termin hängen.</p>
+    </aside>
+    <form class="card composer" id="composer" data-capture hidden>
+        <label class="visually-hidden" for="composer-text">Festhalten</label>
+        <textarea id="composer-text" placeholder="Was geht dir durch den Kopf?"></textarea>
+        <div class="choice">
+            <button class="btn btn--accent" type="submit">Festhalten</button>
+            <button class="btn" type="button" data-action="close">Schließen</button>
+        </div>
+    </form>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

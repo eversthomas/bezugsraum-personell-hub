@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leitstand Rückkehr</title>
+    <link rel="stylesheet" href="proto.css">
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="index.html">Interaktion</a>
+        <nav aria-label="Prototypen">
+            <a href="index.html">Einstieg</a>
+            <a href="satz.html">Satz</a>
+            <a href="lauf.html">Lauf</a>
+            <a href="rueckkehr.html" aria-current="page">Rückkehr</a>
+            <a href="projekt.html">Projekt</a>
+            <a href="notiz.html">Notiz</a>
+            <a href="inbox.html">Inbox</a>
+            <a href="mobil.html">Mobil</a>
+        </nav>
+        <button class="theme" type="button" data-action="theme">Dunkel</button>
+    </header>
+    <main class="wrap wrap--wide">
+        <p class="kicker">Ein Vorhaben, der Tag bleibt in der Leiste</p>
+        <div class="switch" role="group" aria-label="Fokus">
+            <button type="button" data-action="focus" data-focus="werkstatt" aria-pressed="true">Werkstattkalender</button>
+            <button type="button" data-action="focus" data-focus="brief" aria-pressed="false">Brief an die Schule</button>
+            <button type="button" data-action="focus" data-focus="lesekreis" aria-pressed="false">Lesekreis</button>
+        </div>
+        <div class="focus">
+            <div>
+                <article data-focus-panel="werkstatt">
+                    <p class="kicker">Aktiv · seit 21 Tagen ruhig · hoch</p>
+                    <h1>Werkstattkalender</h1>
+                    <p data-where>Der Abruf läuft. Die Ansicht auf dem Handy ruckelt noch.</p>
+                    <label class="visually-hidden" for="next-w">Nächster Schritt</label>
+                    <input class="field" id="next-w" type="text" value="Die Agenda auf dem Handy gegen die Desktop-Woche legen">
+                    <p class="meta">Letzte Seite: <a href="notiz.html">Offene Kanten</a></p>
+                    <ul class="checks">
+                        <li class="sentence"><span class="title">Handy-Ansicht notieren</span><button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Erledigt: Handy-Ansicht notieren"></button></li>
+                    </ul>
+                    <p><a href="projekt.html">Vorschlag aus dem Repo vergleichen</a></p>
+                </article>
+                <article data-focus-panel="brief" hidden>
+                    <p class="kicker">Wartet · Wiedervorlage heute</p>
+                    <h1>Brief an die Schule</h1>
+                    <p>Der Widerspruch liegt. Eine Antwort ist nicht da.</p>
+                    <label class="visually-hidden" for="next-b">Nächster Schritt</label>
+                    <input class="field" id="next-b" type="text" value="Die Frist gegen den Termin halten">
+                </article>
+                <article data-focus-panel="lesekreis" hidden>
+                    <p class="kicker">Aktiv · gestern berührt</p>
+                    <h1>Lesekreis</h1>
+                    <p>Das dritte Treffen steht. Die Textauswahl fehlt.</p>
+                    <label class="visually-hidden" for="next-l">Nächster Schritt</label>
+                    <input class="field" id="next-l" type="text" value="Zwei Erzählungen auswählen">
+                    <p class="meta">Letzte Seite: <a href="notiz.html">Textauswahl November</a></p>
+                </article>
+                <form class="capture" data-capture>
+                    <label class="visually-hidden" for="cap">Erfassen</label>
+                    <input id="cap" type="text" placeholder="Nebenbei festhalten" autocomplete="off">
+                </form>
+                <p class="meta" data-status></p>
+            </div>
+            <aside>
+                <section class="block">
+                    <h2>Heute</h2>
+                    <p>11:00 Fachbereichsrunde</p>
+                    <button class="fold" type="button" data-action="expand" aria-expanded="false" aria-controls="rest">14:30 Chorprobe · 18:00 Elternabend</button>
+                    <div id="rest" hidden>
+                        <p>14:30 Chorprobe</p>
+                        <p>18:00 Elternabend</p>
+                    </div>
+                </section>
+                <section class="block">
+                    <h2>Außerdem</h2>
+                    <p>Honorarnote, überfällig</p>
+                    <p><a href="inbox.html">2 in der Inbox</a></p>
+                    <p class="meta">Steuerordner wartet bis 16. Dezember.</p>
+                </section>
+            </aside>
+        </div>
+    </main>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

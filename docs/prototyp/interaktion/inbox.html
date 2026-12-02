@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inbox einsortieren</title>
+    <link rel="stylesheet" href="proto.css">
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="index.html">Interaktion</a>
+        <nav aria-label="Prototypen">
+            <a href="index.html">Einstieg</a>
+            <a href="satz.html">Satz</a>
+            <a href="lauf.html">Lauf</a>
+            <a href="rueckkehr.html">Rückkehr</a>
+            <a href="projekt.html">Projekt</a>
+            <a href="notiz.html">Notiz</a>
+            <a href="inbox.html" aria-current="page">Inbox</a>
+            <a href="mobil.html">Mobil</a>
+        </nav>
+        <button class="theme" type="button" data-action="theme">Dunkel</button>
+    </header>
+    <main class="wrap">
+        <p class="kicker">Zuerst festhalten</p>
+        <h1>Inbox</h1>
+        <form class="capture" data-capture>
+            <label class="visually-hidden" for="cap">Erfassen</label>
+            <input id="cap" type="text" placeholder="Was geht dir durch den Kopf?" autocomplete="off">
+            <button class="iconbtn" type="button" aria-label="Diktieren">Sprechen</button>
+        </form>
+        <p class="meta" data-status>Ein Tipp genügt. Kontext, Datum und Priorität darf man setzen und muss man nicht.</p>
+
+        <article class="item">
+            <h2>Register für Beschlüsse</h2>
+            <p class="meta">Heute, 8:12 · Text</p>
+            <p>Beim Lesen kam die Idee, Beschlüsse als eigene Seitenart zu sehen. Noch kein Ort.</p>
+            <div class="choice" role="group" aria-label="Priorität, freiwillig">
+                <button class="chip" type="button" data-action="priority" aria-pressed="false">Hoch</button>
+                <button class="chip" type="button" data-action="priority" aria-pressed="true">Normal</button>
+                <button class="chip" type="button" data-action="priority" aria-pressed="false">Niedrig</button>
+            </div>
+            <div class="choice">
+                <button class="chip" type="button" data-action="sort" data-kind="Aufgabe">Aufgabe</button>
+                <button class="chip" type="button" data-action="sort" data-kind="Seite in Unsortiert">Seite</button>
+                <button class="chip" type="button" data-action="sort" data-kind="Gelöscht">Löschen</button>
+            </div>
+            <p class="meta">„Seite“ legt nach Unsortiert. Verschieben ins Projekt kommt danach, in der Notiz.</p>
+        </article>
+
+        <article class="item">
+            <h2>Probenplan an der Pinnwand</h2>
+            <p class="meta">Gestern · Foto</p>
+            <p>Vier Termine, einer davon kollidiert mit dem Elternabend.</p>
+            <div class="choice" role="group" aria-label="Priorität, freiwillig">
+                <button class="chip" type="button" data-action="priority" aria-pressed="false">Hoch</button>
+                <button class="chip" type="button" data-action="priority" aria-pressed="true">Normal</button>
+                <button class="chip" type="button" data-action="priority" aria-pressed="false">Niedrig</button>
+            </div>
+            <div class="choice">
+                <button class="chip" type="button" data-action="sort" data-kind="Aufgabe">Aufgabe</button>
+                <button class="chip" type="button" data-action="sort" data-kind="Seite in Unsortiert">Seite</button>
+                <button class="chip" type="button" data-action="sort" data-kind="Gelöscht">Löschen</button>
+            </div>
+        </article>
+    </main>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>

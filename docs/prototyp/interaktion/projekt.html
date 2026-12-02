@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wiedereinstieg Werkstattkalender</title>
+    <link rel="stylesheet" href="proto.css">
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="index.html">Interaktion</a>
+        <nav aria-label="Prototypen">
+            <a href="index.html">Einstieg</a>
+            <a href="satz.html">Satz</a>
+            <a href="lauf.html">Lauf</a>
+            <a href="rueckkehr.html">Rückkehr</a>
+            <a href="projekt.html" aria-current="page">Projekt</a>
+            <a href="notiz.html">Notiz</a>
+            <a href="inbox.html">Inbox</a>
+            <a href="mobil.html">Mobil</a>
+        </nav>
+        <button class="theme" type="button" data-action="theme">Dunkel</button>
+    </header>
+    <main class="wrap">
+        <p class="kicker">Projekt · aktiv · hoch · zuletzt 11. November</p>
+        <h1>Werkstattkalender</h1>
+        <p class="lead" data-where>Der Abruf läuft. Die Ansicht auf dem Handy ruckelt noch.</p>
+        <label class="visually-hidden" for="next">Nächster Schritt</label>
+        <input class="field" id="next" type="text" value="Die Agenda auf dem Handy gegen die Desktop-Woche legen">
+
+        <section class="block" aria-labelledby="vorschau">
+            <h2 id="vorschau">Neuer Stand aus docs/stand-2026-12-01.md</h2>
+            <div class="compare">
+                <div>
+                    <h3>Bisher</h3>
+                    <p>Der Abruf läuft. Die Ansicht auf dem Handy ruckelt noch.</p>
+                </div>
+                <div>
+                    <h3>Aus dem Repo</h3>
+                    <p>Die Agenda auf schmalen Breiten ist ruhiger. Offen ist der Haken in der Wochenzeile.</p>
+                </div>
+            </div>
+            <button class="chip" type="button" data-action="accept">Übernehmen</button>
+            <p class="meta">Nur was auf GitHub liegt. Der bisherige Satz bleibt, bis dieser Knopf fällt.</p>
+        </section>
+
+        <section class="block">
+            <h2>Zuletzt verändert</h2>
+            <p class="sentence"><a href="notiz.html">Offene Kanten</a> <span class="meta">gestern im Repo, hier noch nicht gelesen</span></p>
+            <p class="sentence"><span class="title">Commit</span> <span class="quiet">Agenda auf schmalen Breiten ruhiger · main · gestern</span></p>
+        </section>
+
+        <section class="block">
+            <h2>Offene Aufgabe</h2>
+            <ul class="checks">
+                <li class="sentence">
+                    <span class="title">Handy-Ansicht notieren</span>
+                    <button class="check" type="button" data-action="check" aria-pressed="false" aria-label="Erledigt: Handy-Ansicht notieren"></button>
+                </li>
+            </ul>
+            <p class="meta">Ist das der nächste Schritt und der Haken fällt, bleibt der Satz stehen, bis du ihn änderst.</p>
+        </section>
+
+        <section class="block">
+            <h2>Letzte Entscheidung</h2>
+            <p class="sentence"><a href="notiz.html">Kein Schreibzugriff auf den Kalender</a> <span class="meta">Seite, gekennzeichnet</span></p>
+        </section>
+
+        <section class="block">
+            <h2>Notizbuch</h2>
+            <p class="sentence"><a href="notiz.html">Werkstattkalender / Notizen</a> <span class="quiet">drei Seiten</span></p>
+        </section>
+    </main>
+    <script type="module" src="proto.js"></script>
+</body>
+</html>
