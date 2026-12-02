@@ -10,8 +10,17 @@
         /* Speicher gesperrt: Auto bleibt */
     }
     try {
-        if (window.localStorage.getItem('ph-nav-collapsed') === '1') {
-            document.documentElement.setAttribute('data-nav', 'collapsed');
+        var nav = window.localStorage.getItem('ph-nav');
+        if (nav !== 'open' && nav !== 'closed' && window.localStorage.getItem('ph-nav-collapsed') === '1') {
+            nav = 'closed';
+        }
+        var pages = document.documentElement.getAttribute('data-pages') === 'open';
+        var narrow = window.innerWidth < 1440 && window.innerWidth >= 900;
+        if (nav === 'closed' || (nav !== 'open' && pages && narrow)) {
+            document.documentElement.setAttribute('data-nav', 'closed');
+        }
+        if (window.localStorage.getItem('ph-rail') === 'closed') {
+            document.documentElement.setAttribute('data-rail', 'closed');
         }
     } catch (e) {
         /* Speicher gesperrt */

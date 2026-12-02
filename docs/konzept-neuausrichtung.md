@@ -355,7 +355,9 @@ Fünf Schritte, jeder für sich auslieferbar:
 
 1. Tokens. Warme Hell- und Dunkelwerte, ein dunkler Block, Radien 12 und 8 px, Schatten nur im Hellen, Schriftstufen, nichts unter 13 px.
 2. Icons. Linien-SVGs statt Buchstaben, Lizenzdatei im Projekt.
-3. Rahmen. Icon-Leiste, Navigationsspalte, Kopfzeile mit Pfad, Suche und „Festhalten“. Die Suche trifft die heutigen Notizen, Aufgaben und Inbox, gruppiert nach Art. Seiten kommen in Etappe 2 dazu. Der Schnellzugriff zieht in die Navigationsspalte. Die Karte auf dem Leitstand bleibt bis Etappe 3.
+3. Rahmen. Icon-Leiste, Navigationsspalte, Kopfzeile mit Pfad, Suche und „Festhalten“. Die Suche trifft die heutigen Notizen, Aufgaben und Inbox, gruppiert nach Art. Seiten kommen in Etappe 2 dazu. Der Schnellzugriff zieht in die Navigationsspalte. Die Karte auf dem Leitstand bleibt bis Etappe 3. Die Navigationsspalte ist von Anfang an ein Baum (Ebenen, Auf- und Zuklappen, aktiver Eintrag, Kontextmenü, Tastatur), auch solange die Einträge noch flach sind. Der Notizbaum selbst kommt in Etappe 2.
+
+Vorschlag für die Seitenliste der Notizen, noch nicht entschieden: Icon-Leiste 68 px, Navigation 248 px, Seitenliste 240 px, Kontextspalte 280 px. Zusammen 836 px. Unter 1440 px Breite klappt die Navigation zu, die Icon-Leiste bleibt. Unter 1280 px bleibt die Kontextspalte zu, wie oben festgelegt. Unter 1100 px klappt auch die Seitenliste zu und öffnet sich über einen Knopf in der Kopfzeile. Ein gemerkter Zustand geht vor, außer das Fenster ist schmaler als 900 px: dann gilt das Off-Canvas-Menü.
 4. Komponenten. Schwebende Karten, ruhigere Termine, Erfassung mit Mikrofon und Kamera, Inbox mit den zwei Hauptaktionen. Der Aufgabenhaken bleibt links neben dem Titel.
 5. Kontextspalte. Mini-Monat und der heutige Tag als Liste, wie im Abschnitt „Kalender in der neuen Struktur“ beschrieben.
 

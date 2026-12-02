@@ -71,6 +71,19 @@ final class ItemController
     }
 
     /** @param array<string, string> $params */
+    public function search(Request $request, array $params = []): Response
+    {
+        $found = $this->service->search((string) ($request->query['q'] ?? ''));
+        $map = static fn (Item $item, string $href): array => ['title' => $item->title, 'href' => $href];
+
+        return Response::json([
+            'notes' => array_map(static fn (Item $item): array => $map($item, '/notizen/' . $item->id), $found['notes']),
+            'tasks' => array_map(static fn (Item $item): array => $map($item, '/aufgaben/' . $item->id), $found['tasks']),
+            'inbox' => array_map(static fn (Item $item): array => $map($item, '/inbox#eintrag-' . $item->id), $found['inbox']),
+        ]);
+    }
+
+    /** @param array<string, string> $params */
     public function inbox(Request $request, array $params = []): Response
     {
         return $this->inboxPage('');

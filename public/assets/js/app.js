@@ -1,4 +1,6 @@
-import './nav.js';
+import './shell.js';
+import './tree.js';
+import './search.js';
 import './clock.js';
 import { initThemeSwitch } from './theme-switch.js';
 

@@ -120,6 +120,22 @@ final class ItemServiceTest extends DbTestCase
         $this->service->delete($id);
     }
 
+    public function testSearchGroupsNotesTasksAndInbox(): void
+    {
+        $note = $this->service->capture('Chorprobe vorbereiten')['item']->id;
+        $this->service->sort($note, 'note', 'privat');
+        $task = $this->service->capture('Chorprobe absagen')['item']->id;
+        $this->service->sort($task, 'task', 'privat', '2026-11-10');
+        $this->service->capture('Einkaufszettel');
+
+        $found = $this->service->search('chor');
+
+        self::assertSame(['Chorprobe vorbereiten'], array_map(static fn ($i) => $i->title, $found['notes']));
+        self::assertSame(['Chorprobe absagen'], array_map(static fn ($i) => $i->title, $found['tasks']));
+        self::assertSame([], $found['inbox']);
+        self::assertSame([], $this->service->search('c')['notes']);
+    }
+
     public function testInboxIsNewestFirst(): void
     {
         $this->service->capture('eins');

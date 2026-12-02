@@ -6,7 +6,7 @@
 ?>
 <?php $assets = \App\Core\Assets::shared(); ?>
 <!doctype html>
-<html lang="de" data-assets="<?= e($assets->version()) ?>">
+<html lang="de" data-assets="<?= e($assets->version()) ?>"<?= !empty($showPages) ? ' data-pages="open"' : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="<?= e($assets->url('/assets/css/base.css')) ?>">
     <link rel="stylesheet" href="<?= e($assets->url('/assets/css/components.css')) ?>">
     <link rel="stylesheet" href="<?= e($assets->url('/assets/css/views.css')) ?>">
+    <link rel="stylesheet" href="<?= e($assets->url('/assets/css/shell.css')) ?>">
     <script src="<?= e($assets->url('/assets/js/theme.js')) ?>"></script>
 </head>
 <body class="<?= e($bodyClass ?? '') ?>">
@@ -32,10 +33,10 @@
 <?php
 $areas = [
     ['key' => 'leitstand', 'label' => 'Leitstand', 'href' => '/', 'icon' => 'house'],
-    ['key' => 'kalender', 'label' => 'Kalender', 'href' => '/kalender', 'icon' => 'calendar'],
-    ['key' => 'aufgaben', 'label' => 'Aufgaben', 'href' => '/aufgaben', 'icon' => 'circle-check'],
     ['key' => 'notizen', 'label' => 'Notizen', 'href' => '/notizen', 'icon' => 'book-open'],
+    ['key' => 'aufgaben', 'label' => 'Aufgaben', 'href' => '/aufgaben', 'icon' => 'circle-check'],
     ['key' => 'inbox', 'label' => 'Inbox', 'href' => '/inbox', 'icon' => 'inbox'],
+    ['key' => 'kalender', 'label' => 'Kalender', 'href' => '/kalender', 'icon' => 'calendar'],
 ];
 $settings = [
     ['key' => 'quellen', 'label' => 'Kalenderquellen', 'href' => '/einstellungen/quellen', 'icon' => 'link'],
@@ -48,76 +49,112 @@ $icon = static function (string $name): string {
     return '<svg class="icon" aria-hidden="true"><use href="#icon-' . e($name) . '"></use></svg>';
 };
 $active = $active ?? '';
+$inboxTotal = isset($inboxCount) ? (int) $inboxCount() : 0;
+$settingsActive = in_array($active, array_column($settings, 'key'), true);
+$links = isset($quickLinks) ? $quickLinks() : [];
+$colors = isset($contextColors) ? $contextColors() : [];
+$crumbs = is_array($path ?? null) && $path !== [] ? $path : [$title];
 ?>
 <div class="shell" data-shell>
     <?= \App\Core\IconSprite::markup() ?>
     <header class="mobilebar">
-        <button type="button" class="mobilebar__button" data-nav-open aria-controls="sidebar" aria-expanded="false" aria-label="Menü öffnen">
+        <button type="button" class="mobilebar__button" data-nav-open aria-controls="nav" aria-expanded="false" aria-label="Menü öffnen">
             <?= $icon('menu') ?>
         </button>
         <strong><?= e($title) ?></strong>
     </header>
     <div class="scrim" data-nav-scrim hidden></div>
-    <aside class="sidebar" id="sidebar" data-sidebar aria-label="Hauptnavigation">
-        <div class="sidebar__head">
-            <span class="sidebar__brand">Personal Hub</span>
-            <button type="button" class="sidebar__close" data-nav-close aria-label="Menü schließen"><?= $icon('x') ?></button>
-        </div>
-        <div class="sidebar__nav">
-            <nav aria-label="Arbeitsbereiche">
-                <?php foreach ($areas as $item) : ?>
-                <a class="nav__item<?= $active === $item['key'] ? ' is-active' : '' ?>" href="<?= e($item['href']) ?>"<?= $active === $item['key'] ? ' aria-current="page"' : '' ?> title="<?= e($item['label']) ?>">
-                    <span class="nav__icon" aria-hidden="true"><?= $icon($item['icon']) ?></span>
-                    <span class="nav__label"><?= e($item['label']) ?></span>
-                </a>
-                <?php endforeach; ?>
-            </nav>
-            <nav aria-label="Einstellungen">
-                <p class="sidebar__group">Einstellungen</p>
-                <?php foreach ($settings as $item) : ?>
-                <a class="nav__item<?= $active === $item['key'] ? ' is-active' : '' ?>" href="<?= e($item['href']) ?>"<?= $active === $item['key'] ? ' aria-current="page"' : '' ?> title="<?= e($item['label']) ?>">
-                    <span class="nav__icon" aria-hidden="true"><?= $icon($item['icon']) ?></span>
-                    <span class="nav__label"><?= e($item['label']) ?></span>
-                </a>
-                <?php endforeach; ?>
-            </nav>
-        </div>
-        <?php
-        $links = isset($quickLinks) ? $quickLinks() : [];
-        $colors = isset($contextColors) ? $contextColors() : [];
-        ?>
-        <?php if ($links !== []) : ?>
-        <nav class="sidebar__links" aria-label="Schnellzugriff">
-            <p class="sidebar__heading">Schnellzugriff</p>
-            <?php foreach ($links as $link) : ?>
-            <a class="nav__item" href="<?= e($link->url) ?>" target="_blank" rel="noopener noreferrer" title="<?= e($link->label) ?> (neuer Tab)">
-                <span class="nav__icon <?= e(\App\Calendar\Palette::classFor($colors[$link->context ?? ''] ?? '')) ?> nav__icon--source" aria-hidden="true"><?= e($link->symbol) ?></span>
-                <span class="nav__label"><?= e($link->label) ?></span>
-            </a>
+    <nav class="rail" aria-label="Arbeitsbereiche">
+        <?php foreach ($areas as $item) : ?>
+        <a class="rail__btn" href="<?= e($item['href']) ?>" data-tip="<?= e($item['label']) ?>"<?= $active === $item['key'] ? ' aria-current="page"' : '' ?> aria-label="<?= e($item['label']) ?><?= $item['key'] === 'inbox' && $inboxTotal > 0 ? ', ' . $inboxTotal : '' ?>">
+            <?= $icon($item['icon']) ?>
+            <?php if ($item['key'] === 'inbox' && $inboxTotal > 0) : ?>
+            <span class="rail__count"><?= $inboxTotal > 99 ? '99+' : (string) $inboxTotal ?></span>
+            <?php endif; ?>
+        </a>
+        <?php endforeach; ?>
+        <a class="rail__btn rail__end" href="/einstellungen/quellen" data-tip="Einstellungen"<?= $settingsActive ? ' aria-current="page"' : '' ?> aria-label="Einstellungen"><?= $icon('settings') ?></a>
+    </nav>
+    <aside class="nav" id="nav" data-nav-panel>
+        <button type="button" class="iconbtn" data-nav-close aria-label="Menü schließen"><?= $icon('x') ?></button>
+        <ul class="tree" role="tree" aria-label="Navigation" data-tree>
+            <?php
+            $branches = [
+                ['id' => 'bereiche', 'label' => 'Bereiche', 'items' => $areas],
+                ['id' => 'einstellungen', 'label' => 'Einstellungen', 'items' => $settings],
+            ];
+            ?>
+            <?php foreach ($branches as $branch) : ?>
+            <li role="none">
+                <div class="tree__row">
+                    <button type="button" class="tree__toggle" role="treeitem" aria-level="1" aria-expanded="true" data-tree-item data-tree-toggle data-tree-branch="<?= e($branch['id']) ?>">
+                        <svg class="icon tree__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                        <?= e($branch['label']) ?>
+                    </button>
+                </div>
+                <ul role="group">
+                    <?php foreach ($branch['items'] as $item) : ?>
+                    <li role="none">
+                        <div class="tree__row">
+                            <a role="treeitem" aria-level="2" data-tree-item href="<?= e($item['href']) ?>"<?= $active === $item['key'] ? ' aria-current="page"' : '' ?>><?= $icon($item['icon']) ?><?= e($item['label']) ?></a>
+                        </div>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
+            </li>
             <?php endforeach; ?>
-        </nav>
-        <?php endif; ?>
-        <div class="sidebar__foot">
-            <div class="segment" role="group" aria-label="Darstellung">
-                <button type="button" data-theme-set="auto" aria-pressed="false">Auto</button>
-                <button type="button" data-theme-set="light" aria-pressed="false">Hell</button>
-                <button type="button" data-theme-set="dark" aria-pressed="false">Dunkel</button>
-            </div>
+            <?php if ($links !== []) : ?>
+            <li role="none">
+                <div class="tree__row">
+                    <button type="button" class="tree__toggle" role="treeitem" aria-level="1" aria-expanded="true" data-tree-item data-tree-toggle data-tree-branch="schnellzugriff">
+                        <svg class="icon tree__chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                        Schnellzugriff
+                    </button>
+                </div>
+                <ul role="group">
+                    <?php foreach ($links as $link) : ?>
+                    <li role="none">
+                        <div class="tree__row">
+                            <a role="treeitem" aria-level="2" data-tree-item href="<?= e($link->url) ?>" target="_blank" rel="noopener noreferrer">
+                                <span class="nav__icon nav__icon--source <?= e(\App\Calendar\Palette::classFor($colors[$link->context ?? ''] ?? '')) ?>" aria-hidden="true"><?= e($link->symbol) ?></span>
+                                <?= e($link->label) ?>
+                            </a>
+                        </div>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
+            </li>
+            <?php endif; ?>
+        </ul>
+        <div class="nav__foot">
             <form method="post" action="/logout">
                 <input type="hidden" name="_csrf" value="<?= e($csrf ?? '') ?>">
                 <button class="btn btn--ghost btn--block" type="submit">Abmelden</button>
             </form>
-            <button type="button" class="sidebar__collapse" data-nav-collapse aria-pressed="false">Menü einklappen</button>
         </div>
     </aside>
     <div class="shell__main" data-shell-main>
-        <header class="clockbar" data-clockbar aria-label="Datum und Uhrzeit">
-            <time class="clockbar__time tnum" data-now datetime="">--:--</time>
-            <span class="clockbar__date" data-now-date></span>
-            <span class="clockbar__week tnum" data-now-week>KW --</span>
+        <header class="bar">
+            <button type="button" class="iconbtn bar__toggle--rail" data-toggle="data-rail" aria-pressed="false" aria-label="Icon-Leiste ein- oder ausklappen"><?= $icon('menu') ?></button>
+            <button type="button" class="iconbtn" data-toggle="data-nav" aria-pressed="false" aria-label="Navigation ein- oder ausklappen"><?= $icon('panel-left') ?></button>
+            <p class="crumb"><?php foreach ($crumbs as $i => $crumb) : ?><?php if ($i > 0) : ?> · <?php endif; ?><?php if ($i === count($crumbs) - 1) : ?><strong><?= e($crumb) ?></strong><?php else : ?><?= e($crumb) ?><?php endif; ?><?php endforeach; ?></p>
+            <time class="bar__now tnum" data-clockbar data-now-line datetime="">–</time>
+            <form class="search" role="search" data-search>
+                <label class="visually-hidden" for="q">Suche</label>
+                <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                <input id="q" data-search-input type="search" placeholder="Suchen" autocomplete="off">
+                <div class="searchpop" data-search-pop hidden></div>
+            </form>
+            <a class="btn" href="/inbox#erfassen">Festhalten</a>
+            <div class="segment" role="group" aria-label="Darstellung">
+                <button type="button" data-theme-set="auto" aria-pressed="false">Auto</button>
+                <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Hell"><?= $icon('sun') ?></button>
+                <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dunkel"><?= $icon('moon') ?></button>
+            </div>
         </header>
 <?= $content ?>
     </div>
+    <aside class="pages" data-pages-panel aria-label="Seiten"></aside>
 </div>
 <?php else : ?>
 <?= $content ?>

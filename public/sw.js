@@ -12,6 +12,7 @@ const q = '?v=' + encodeURIComponent(version);
 const FILES = [
     '/assets/css/base.css',
     '/assets/css/components.css',
+    '/assets/css/shell.css',
     '/assets/css/tokens.css',
     '/assets/css/views.css',
     '/assets/fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2',

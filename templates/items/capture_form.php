@@ -3,7 +3,7 @@
 /** @var string $prefill */
 /** @var string $origin */
 ?>
-<form method="post" action="/erfassen" class="capture" data-capture>
+<form method="post" action="/erfassen" class="capture" id="erfassen" data-capture>
     <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
     <input type="hidden" name="origin" value="<?= e($origin ?? 'text') ?>" data-capture-origin>
     <label class="visually-hidden" for="capture-text">Text</label>

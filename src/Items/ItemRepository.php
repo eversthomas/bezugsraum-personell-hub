@@ -121,6 +121,27 @@ final class ItemRepository
         return array_map($this->hydrate(...), $rows);
     }
 
+    /**
+     * Sucht in Titel und Text. $type ist note, task oder inbox.
+     * Aufgaben nur, solange sie offen sind.
+     *
+     * @return list<Item>
+     */
+    public function searchType(string $type, string $query, int $limit): array
+    {
+        if (!in_array($type, ['note', 'task', 'inbox'], true) || $query === '') {
+            return [];
+        }
+        $like = '%' . addcslashes($query, '\\%_') . '%';
+        $sql = 'SELECT * FROM items WHERE type = ? AND archived_at IS NULL AND (title LIKE ? OR body LIKE ?)';
+        if ($type === 'task') {
+            $sql .= ' AND done_at IS NULL';
+        }
+        $sql .= ' ORDER BY updated_at DESC, id DESC LIMIT ' . max(1, min(20, $limit));
+
+        return array_map($this->hydrate(...), $this->db->fetchAll($sql, [$type, $like, $like]));
+    }
+
     /** @return list<Item> */
     public function searchNotes(string $query, ?string $context): array
     {

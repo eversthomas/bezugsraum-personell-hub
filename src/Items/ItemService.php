@@ -83,6 +83,29 @@ final class ItemService
     }
 
     /**
+     * Sucht in den bestehenden Notizen, offenen Aufgaben und der Inbox.
+     * Unter zwei Zeichen keine Treffer, damit nicht die ganze Liste kommt.
+     *
+     * @return array{notes: list<Item>, tasks: list<Item>, inbox: list<Item>}
+     */
+    public function search(string $query): array
+    {
+        $query = trim($query);
+        if (mb_strlen($query) < 2) {
+            return ['notes' => [], 'tasks' => [], 'inbox' => []];
+        }
+        if (mb_strlen($query) > 100) {
+            $query = mb_substr($query, 0, 100);
+        }
+
+        return [
+            'notes' => $this->items->searchType('note', $query, 8),
+            'tasks' => $this->items->searchType('task', $query, 8),
+            'inbox' => $this->items->searchType('inbox', $query, 8),
+        ];
+    }
+
+    /**
      * Sortiert einen Eintrag als Aufgabe oder Notiz ein.
      *
      * @throws \InvalidArgumentException bei ungültigen Eingaben

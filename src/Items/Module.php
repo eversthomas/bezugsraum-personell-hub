@@ -38,6 +38,10 @@ final class Module implements ModuleInterface
             $c->get(Session::class),
             $c->get(MediaService::class),
         ));
+        $container->get(View::class)->share(
+            'inboxCount',
+            static fn (): int => $container->get(ItemService::class)->inboxCount(),
+        );
         $container->set(ItemController::class, fn (Container $c): ItemController => new ItemController(
             $c->get(ItemService::class),
             $c->get(ContextRepository::class),
@@ -58,6 +62,7 @@ final class Module implements ModuleInterface
         $router->post('/inbox/{id}/einsortieren', fn ($r, $p) => $c()->sort($r, $p));
         $router->post('/inbox/{id}/loeschen', fn ($r, $p) => $c()->delete($r, $p));
         $router->post('/api/v1/items', fn ($r, $p) => $c()->captureApi($r, $p));
+        $router->get('/api/v1/suche', fn ($r, $p) => $c()->search($r, $p));
 
         $t = static fn (): TaskController => $container->get(TaskController::class);
         $router->get('/aufgaben', fn ($r, $p) => $t()->tasks($r, $p));

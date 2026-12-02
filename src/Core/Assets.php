@@ -15,6 +15,7 @@ final class Assets
     public const PRECACHE = [
         '/assets/css/base.css',
         '/assets/css/components.css',
+        '/assets/css/shell.css',
         '/assets/css/tokens.css',
         '/assets/css/views.css',
         '/assets/fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2',
@@ -28,7 +29,7 @@ final class Assets
 
     private string $fingerprint = '';
 
-    public function __construct(private readonly string $publicDir)
+    public function __construct(private readonly string $publicDir, private readonly ?string $cacheFile = null)
     {
     }
 
@@ -36,7 +37,10 @@ final class Assets
     {
         static $instance = null;
 
-        return $instance ??= new self(dirname(__DIR__, 2) . '/public');
+        return $instance ??= new self(
+            dirname(__DIR__, 2) . '/public',
+            dirname(__DIR__, 2) . '/storage/cache/asset-version.json',
+        );
     }
 
     public function url(string $path): string
@@ -59,6 +63,13 @@ final class Assets
         if ($this->version !== null && $this->fingerprint === $fingerprint) {
             return $this->version;
         }
+        $cached = $this->readCache();
+        if ($cached !== null && $cached['fingerprint'] === $fingerprint) {
+            $this->fingerprint = $fingerprint;
+            $this->version = $cached['version'];
+
+            return $this->version;
+        }
 
         $data = '';
         foreach ($files as $file) {
@@ -66,8 +77,45 @@ final class Assets
         }
         $this->fingerprint = $fingerprint;
         $this->version = substr(hash('sha256', $data), 0, 12);
+        $this->writeCache($fingerprint, $this->version);
 
         return $this->version;
+    }
+
+    /** @return array{fingerprint: string, version: string}|null */
+    private function readCache(): ?array
+    {
+        if ($this->cacheFile === null || !is_file($this->cacheFile)) {
+            return null;
+        }
+        $data = json_decode((string) file_get_contents($this->cacheFile), true);
+        if (!is_array($data) || !is_string($data['fingerprint'] ?? null) || !is_string($data['version'] ?? null)) {
+            return null;
+        }
+        if (preg_match('/^[a-f0-9]{12}$/', $data['version']) !== 1) {
+            return null;
+        }
+
+        return ['fingerprint' => $data['fingerprint'], 'version' => $data['version']];
+    }
+
+    private function writeCache(string $fingerprint, string $version): void
+    {
+        if ($this->cacheFile === null) {
+            return;
+        }
+        $dir = dirname($this->cacheFile);
+        if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+            return;
+        }
+        try {
+            RestrictedFile::put($this->cacheFile, json_encode(
+                ['fingerprint' => $fingerprint, 'version' => $version],
+                JSON_THROW_ON_ERROR,
+            ));
+        } catch (\Throwable) {
+            // Ohne Cache bleibt die Seite benutzbar, der Hash wird dann jedes Mal neu gebildet.
+        }
     }
 
     /** @return list<string> */

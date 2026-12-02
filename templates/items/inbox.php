@@ -25,7 +25,7 @@ $origins = ['text' => 'Text', 'voice' => 'Sprache', 'photo' => 'Foto', 'link' =>
     <?php endif; ?>
 
     <?php foreach ($rows as $row) : ?>
-    <article class="card inbox-item">
+    <article class="card inbox-item" id="eintrag-<?= e($row['id']) ?>">
         <header>
             <h2><?= e($row['title']) ?></h2>
             <p class="small muted"><?= e($row['created']) ?> · <?= e($origins[$row['origin']] ?? 'Text') ?></p>
