@@ -978,10 +978,7 @@ html[data-nav="collapsed"] .shell {
     place-items: center;
     width: 28px;
     height: 28px;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    background: var(--surface2);
-    border-radius: 8px;
+    color: inherit;
 }
 
 .sidebar__foot {
@@ -1105,7 +1102,8 @@ body.nav-locked {
     }
 
     .sidebar__close {
-        display: block;
+        display: grid;
+        place-items: center;
     }
 
     html[data-nav="collapsed"] .nav__label,
@@ -1452,7 +1450,10 @@ a.chip.is-active {
 
 .nav__icon--source {
     color: var(--src);
+    font-size: var(--text-sm);
+    font-weight: 600;
     background: var(--src-tint);
+    border-radius: 8px;
 }
 
 html[data-nav="collapsed"] .sidebar__heading,

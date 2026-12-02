@@ -102,5 +102,5 @@ $eventList = static function (array $events, string $empty): void {
     </div>
 </main>
 <script type="application/json" id="home-data"><?= json_encode($home, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
-<script type="module" src="/assets/js/capture.js"></script>
-<script type="module" src="/assets/js/home.js"></script>
+<script type="module" src="<?= e(\App\Core\Assets::shared()->url('/assets/js/capture.js')) ?>"></script>
+<script type="module" src="<?= e(\App\Core\Assets::shared()->url('/assets/js/home.js')) ?>"></script>

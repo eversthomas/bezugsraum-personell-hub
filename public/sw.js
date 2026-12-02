@@ -1,18 +1,26 @@
 // Service Worker: macht die App installierbar, hält statische Dateien bereit und
 // zeigt offline die Erfassungsseite. Authentifizierte Seiten und die API werden nie zwischengespeichert.
-const CACHE = 'ph-static-v1';
+//
+// Die Seite registriert /sw.js?v=<hash>. Der Hash kommt aus App\Core\Assets und ändert sich,
+// sobald eine CSS-, JS- oder Schriftdatei, offline.html oder diese Datei sich ändert.
+// Dadurch installiert der Browser den Worker neu. Der Cache-Name ist ph-<hash>,
+// der alte Cache wird beim Aktivieren gelöscht. Asset-URLs in der Seite tragen denselben Hash.
+const version = new URL(self.location.href).searchParams.get('v') || 'dev';
+const CACHE = 'ph-' + version;
 const OFFLINE_URL = '/offline.html';
-const PRECACHE = [
-    OFFLINE_URL,
-    '/assets/css/tokens.css',
+const q = '?v=' + encodeURIComponent(version);
+const FILES = [
     '/assets/css/base.css',
     '/assets/css/components.css',
+    '/assets/css/tokens.css',
     '/assets/css/views.css',
-    '/assets/js/theme.js',
-    '/assets/js/capture.js',
-    '/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2',
     '/assets/fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2',
+    '/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2',
+    '/assets/js/capture.js',
+    '/assets/js/theme.js',
+    '/offline.html',
 ];
+const PRECACHE = FILES.map((path) => (path === OFFLINE_URL ? path : path + q));
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -34,10 +42,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Statische Dateien: Netz zuerst, bei Ausfall aus dem Zwischenspeicher
+    // Statische Dateien: Netz zuerst, ohne den HTTP-Cache, bei Ausfall aus dem Zwischenspeicher.
     if (url.pathname.startsWith('/assets/')) {
         event.respondWith(
-            fetch(request)
+            fetch(new Request(request, { cache: 'no-cache' }))
                 .then((response) => {
                     if (response.ok) {
                         const copy = response.clone();
@@ -45,7 +53,7 @@ self.addEventListener('fetch', (event) => {
                     }
                     return response;
                 })
-                .catch(() => caches.match(request)),
+                .catch(() => caches.match(request, { ignoreSearch: true })),
         );
         return;
     }

@@ -4,9 +4,10 @@ import { initThemeSwitch } from './theme-switch.js';
 
 initThemeSwitch();
 
-if ('serviceWorker' in navigator) {
+const assetVersion = document.documentElement.dataset.assets || '';
+if ('serviceWorker' in navigator && assetVersion !== '') {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {
+        navigator.serviceWorker.register('/sw.js?v=' + encodeURIComponent(assetVersion)).catch(() => {
             /* ohne Service Worker bleibt alles nutzbar, nur nicht installierbar */
         });
     });

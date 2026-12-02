@@ -18,4 +18,4 @@
     </div>
     <div class="detail-scrim" data-detail-scrim hidden></div>
 </main>
-<script type="module" src="/assets/js/leitstand.js"></script>
+<script type="module" src="<?= e(\App\Core\Assets::shared()->url('/assets/js/leitstand.js')) ?>"></script>

@@ -139,4 +139,4 @@ $intervals = [15 => 'alle 15 Minuten', 30 => 'alle 30 Minuten', 60 => 'stündlic
         <?php endforeach; ?>
     </section>
 </main>
-<script type="module" src="/assets/js/sources.js"></script>
+<script type="module" src="<?= e(\App\Core\Assets::shared()->url('/assets/js/sources.js')) ?>"></script>

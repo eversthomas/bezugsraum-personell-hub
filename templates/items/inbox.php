@@ -57,5 +57,5 @@ $origins = ['text' => 'Text', 'voice' => 'Sprache', 'photo' => 'Foto', 'link' =>
     </article>
     <?php endforeach; ?>
 </main>
-<script type="module" src="/assets/js/capture.js"></script>
-<script type="module" src="/assets/js/confirm.js"></script>
+<script type="module" src="<?= e(\App\Core\Assets::shared()->url('/assets/js/capture.js')) ?>"></script>
+<script type="module" src="<?= e(\App\Core\Assets::shared()->url('/assets/js/confirm.js')) ?>"></script>

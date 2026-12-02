@@ -26,4 +26,4 @@
     </form>
     <p><a href="/">Zum Leitstand</a></p>
 </main>
-<script type="module" src="/assets/js/confirm.js"></script>
+<script type="module" src="<?= e(\App\Core\Assets::shared()->url('/assets/js/confirm.js')) ?>"></script>

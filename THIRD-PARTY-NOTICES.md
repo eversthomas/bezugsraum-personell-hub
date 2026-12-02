@@ -50,6 +50,10 @@ Diese Pakete gehören nur in die Entwicklung. `composer install --no-dev` nimmt 
 | phpstan/phpstan | ^2.3 | MIT |
 | friendsofphp/php-cs-fixer | ^3.95 | MIT |
 
+## Icons
+
+Die Linien-Icons stammen von Lucide (ISC, Copyright Lucide Icons and Contributors). Ein Teil ist aus Feather abgeleitet und steht zusätzlich unter der MIT-Lizenz von Cole Bemis. Die Dateien liegen unter `public/assets/icons/lucide/`, der vollständige Text unter [LICENSES/lucide.txt](LICENSES/lucide.txt).
+
 ## Schrift
 
 Atkinson Hyperlegible Next (Braille Institute) ist die Schrift der Oberfläche. Die variablen WOFF2-Dateien (Latin und Latin Extended, Gewichtsachse 200–800) stammen aus dem npm-Paket `@fontsource-variable/atkinson-hyperlegible-next` 5.3.0 und liegen unter `public/assets/fonts/`; der Lizenztext liegt dort als `OFL.txt`. Die Schrift unterstützt Tabellenziffern (`tnum`), die Uhrzeiten nutzen `font-variant-numeric: tabular-nums`.

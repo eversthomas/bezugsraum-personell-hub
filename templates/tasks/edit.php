@@ -55,4 +55,4 @@
         <button class="btn btn--small btn--ghost btn--danger" type="submit">Aufgabe löschen</button>
     </form>
 </main>
-<script type="module" src="/assets/js/confirm.js"></script>
+<script type="module" src="<?= e(\App\Core\Assets::shared()->url('/assets/js/confirm.js')) ?>"></script>
