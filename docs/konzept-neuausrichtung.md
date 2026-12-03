@@ -133,7 +133,7 @@ Was diese Variante bewusst nicht tut: eine Seite in einem Nachschlage-Notizbuch 
 
 ## Editor
 
-Die heutige Notiz ist ein Markdown-Feld mit Vorschau (`league/commonmark`, HTML verworfen, `javascript:`-Links entfernt). Das bleibt der Ausgangspunkt der Migration und der Rückfall, falls der Rich-Text-Editor an der CSP scheitert. Ziel ist ein ruhiger Editor: Überschriften, Absätze, Listen, Betonung, Link, Zitat, Code. Automatisches Speichern. Keine freie Leinwand, keine Textkästen, keine Schriftarten, keine Farben, in der ersten Stufe keine Tabellen und keine Bilder im Text. Fotos bleiben Anhänge neben der Seite.
+Die heutige Notiz ist ein Markdown-Feld mit Vorschau (`league/commonmark`, HTML verworfen, `javascript:`-Links entfernt). Das bleibt der Ausgangspunkt der Migration und der Rückfall, falls der Rich-Text-Editor an der CSP scheitert. Ziel ist ein ruhiger Editor: Überschriften, Absätze, Listen, Betonung, Link, Zitat, Code, und Bilder im Text. Automatisches Speichern. Keine freie Leinwand, keine Textkästen, keine Schriftarten, keine Farben, in der ersten Stufe keine Tabellen. Fotos neben der Seite bleiben zusätzlich möglich.
 
 Die CSP steht in `SecurityHeaders`: `script-src 'self'`, `style-src 'self'`, ohne `unsafe-inline`. Ein Editor, der nur mit eingebetteten Styles läuft, kommt nicht infrage. Die CSP wird für den Editor nicht gelockert.
 
@@ -142,7 +142,7 @@ Die CSP steht in `SecurityHeaders`: `script-src 'self'`, `style-src 'self'`, ohn
 | Option | Speichern | Suche und Export | CSP und Betrieb | Bewertung |
 | --- | --- | --- | --- | --- |
 | Markdown-Feld, wie heute | Markdown | Suche über den Text, Export unverändert, Sicherung trivial | Passt zur CSP. Kein neues Paket | Solide, aber kein ruhiger Rich-Text. Bleibt Rückfall und Migrationsquelle |
-| Vendored Tiptap, fertiges Bundle unter `public/assets/js/vendor/` | JSON als Kanon, Klartext daneben | Suche über den Klartext. Markdown-Export bei Bedarf, mit Verlust jenseits der einfachen Auszeichnung. Sicherung speichert JSON und Klartext | Skript von der eigenen Domain. Schwebende Menüs von ProseMirror setzen Inline-Styles und fallen unter der heutigen CSP aus. Eine feste Werkzeugleiste aus Buttons kommt ohne diese Styles aus | Empfehlung, mit der Abnahmebedingung unten |
+| Vendored Tiptap, fertiges Bundle unter `public/assets/js/vendor/` | JSON als Kanon, Klartext daneben | Suche über den Klartext. Markdown-Export bei Bedarf, mit Verlust jenseits der einfachen Auszeichnung. Sicherung speichert JSON, Klartext und die Bilddateien | Skript von der eigenen Domain. Schwebende Menüs von ProseMirror setzen Inline-Styles und fallen unter der heutigen CSP aus. Eine feste Werkzeugleiste aus Buttons kommt ohne diese Styles aus | Empfehlung, mit der Abnahmebedingung unten |
 | `contenteditable` und HTML speichern | HTML | Suche über enttaggten Text. Export ist HTML | Wenig Code, aber unsicheres HTML muss serverseitig zerlegt werden. Das ist entweder ein neues Paket oder eine eigene Filterschicht mit XSS-Risiko | Abgelehnt |
 | Vendored CodeMirror für Markdown | Markdown | Wie heute | CSP-tauglich, weiterhin Quelltext statt Ansicht | Für dieses Ziel zu nah am heutigen Feld |
 
@@ -150,7 +150,9 @@ Die CSP steht in `SecurityHeaders`: `script-src 'self'`, `style-src 'self'`, ohn
 
 Ein vendored Tiptap-Build, der außerhalb der Anwendung erzeugt und ins Repository gelegt wird. Die Anwendung selbst bekommt keinen Build-Schritt und kein npm. Das Bundle ist ein ES-Modul von der eigenen Origin. Lizenz MIT, Eintrag in `THIRD-PARTY-NOTICES.md`, sobald es eingebaut wird. Neue Composer-Pakete sind dafür nicht nötig.
 
-Kanonisches Format ist das Tiptap-JSON eines engen Schemas: Absatz, Überschrift der Ebenen 2 und 3, Aufzählung, nummerierte Liste, fett, kursiv, Link, Zitat, Code, Trennlinie. Der Server prüft das JSON gegen dieses Schema und lehnt unbekannte Knoten ab. Daraus erzeugt er `body_plain`. Der Browser ist nicht die Quelle des Klartexts.
+Kanonisches Format ist das Tiptap-JSON eines engen Schemas: Absatz, Überschrift der Ebenen 2 und 3, Aufzählung, nummerierte Liste, fett, kursiv, Link, Zitat, Code, Trennlinie, Bild. Der Server prüft das JSON gegen dieses Schema und lehnt unbekannte Knoten ab. Daraus erzeugt er `body_plain`. Der Browser ist nicht die Quelle des Klartexts.
+
+Ein Bild-Knoten verweist nur auf eine eigene Medien-ID aus `page_media`. Fremde Adressen, `data:`-URLs und Dateipfade sind ungültig und werden abgelehnt. Der Alt-Text ist optional und liegt im Knoten. Einfügen geht über einen Knopf, die Zwischenablage und Ziehen. Alle drei Wege laufen über die bestehende Foto-Verarbeitung: verkleinern, neu codieren, EXIF und Standort dabei entfernen, ausliefern nur nach Anmeldung. Die Datei liegt wie die heutigen Fotos unter `storage/uploads/`. Ein Bild, das nach dem Speichern in keinem Knoten mehr vorkommt, wird mit der Seite aufgeräumt. Die herunterladbare Sicherung und die Tageskopie (Etappe 1 und Etappe 6) schließen die Zeilen aus `page_media` und diese Dateien ein. Etappe 1 kennt die Tabelle noch nicht. Sobald sie existiert, gehört sie zum Sicherungsformat, sonst fehlt das Bild nach dem Einspielen.
 
 HTML wird nicht gespeichert. Es ist als Kanon unsicher und für einen späteren Export ersetzbar. Markdown wird nicht kanonisch, weil der Weg zurück aus der Ansicht Informationen verliert. Für Menschen lesbar bleibt der Klartext, und ein Markdown-Export kann aus dem JSON erzeugt werden, wenn die Sicherung oder der Export ihn brauchen.
 
@@ -296,7 +298,7 @@ Einordnung der offenen Punkte aus der Bestandsaufnahme:
 
 Drei Stufen, weil eine Passphrase und ein Cron nicht dasselbe leisten.
 
-**Herunterladen.** Eine Datei, verschlüsselt mit einer Passphrase über libsodium (`crypto_pwhash` mit hohem Aufwands- und Speicherlimit, danach `crypto_secretstream`). Inhalt: die fachlichen Tabellen als JSON, die Dateien aus `storage/uploads/`, `config/keys/app.key`, eine Versionsdatei der Anwendung und der Name der zuletzt eingespielten Migration. Die Passphrase wird nicht gespeichert und nicht geloggt.
+**Herunterladen.** Eine Datei, verschlüsselt mit einer Passphrase über libsodium (`crypto_pwhash` mit hohem Aufwands- und Speicherlimit, danach `crypto_secretstream`). Inhalt: die fachlichen Tabellen als JSON, die Dateien aus `storage/uploads/`, `config/keys/app.key`, eine Versionsdatei der Anwendung und der Name der zuletzt eingespielten Migration. Bilder im Text liegen in `page_media` und als Datei in `storage/uploads/`. Beide gehören in die Sicherung, sobald die Tabelle existiert. Die Passphrase wird nicht gespeichert und nicht geloggt.
 
 Nicht enthalten: Programmcode, `config.php`, `storage/sessions/`, `storage/cache/`, `storage/logs/`, `login_attempts`, der Termin-Cache `calendar_events` und `event_reminders_sent`. Termine entstehen beim nächsten Quellenabruf neu. `config.php` bleibt draußen, weil das Datenbankpasswort zum Zielrechner gehört und nicht in die Sicherung wandert.
 
@@ -369,7 +371,7 @@ Schulden: Q-03 und Q-04 in Schritt 1, Q-08 in Schritt 2, Q-05 und ein Teil von Q
 
 ### 2. Notizbücher, Editor, Migration (L)
 
-Tabellen `notebooks`, `sections`, `pages`, `page_media`. Vendored Editor mit der CSP-Abnahme. Automatisches Speichern, Konflikt über `updated_at`, Offline-Entwurf im `localStorage`. Migration der Markdown-Notizen, Archivieren der alten Zeilen, `body_legacy`. Inbox legt Seiten in „Unsortiert“ an. Suche über Seitentitel, Klartext, Aufgaben und Inbox. `/export.json` enthält Seiten.
+Tabellen `notebooks`, `sections`, `pages`, `page_media`. Vendored Editor mit der CSP-Abnahme. Automatisches Speichern, Konflikt über `updated_at`, Offline-Entwurf im `localStorage`. Bilder im Text über Knopf, Zwischenablage und Ziehen, nur als eigene Medien-ID, Alt-Text optional, dieselbe Foto-Verarbeitung wie bei Anhängen. Migration der Markdown-Notizen, Archivieren der alten Zeilen, `body_legacy`. Inbox legt Seiten in „Unsortiert“ an. Suche über Seitentitel, Klartext, Aufgaben und Inbox. `/export.json` enthält Seiten. Die Sicherung nimmt `page_media` und die Bilddateien mit.
 
 Danach benutzbar: Notizen in Notizbüchern, die bisherige Erfassung, Aufgaben und Kalender wie zuvor. Die alte Notizseite leitet auf die neue.
 
@@ -401,7 +403,7 @@ Schulden: Q-01 nur in dem Maß, in dem `leitstand.js` für den Knopf und die Mon
 
 ### 6. Sicherung vollständig (M)
 
-Tägliche Kopie mit Rotation. Installer-Weg „Aus Sicherung wiederherstellen“ für das dann gültige Schema. Die herunterladbare Datei aus Etappe 1 spricht dieses Schema ebenfalls.
+Tägliche Kopie mit Rotation. Installer-Weg „Aus Sicherung wiederherstellen“ für das dann gültige Schema. Die herunterladbare Datei aus Etappe 1 spricht dieses Schema ebenfalls. `page_media` und die Bilddateien aus dem Text sind darin enthalten.
 
 Danach benutzbar: eine frische Subdomain kann aus der Passphrase-Datei werden. Der Cron hält auf dem Server sieben Tageskopien und vier Wochenkopien.
 

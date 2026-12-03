@@ -184,10 +184,27 @@ final class TaskService
         $this->items->delete($item->id);
     }
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * Getrennte Listen, damit Notizen in der Datei nicht in der Aufgabenliste untergehen.
+     *
+     * @return array{inbox: list<array<string, mixed>>, tasks: list<array<string, mixed>>, notes: list<array<string, mixed>>}
+     */
     public function export(): array
     {
-        return $this->items->exportAll();
+        $grouped = ['inbox' => [], 'tasks' => [], 'notes' => []];
+        foreach ($this->items->exportAll() as $item) {
+            $key = match ((string) $item['type']) {
+                'inbox' => 'inbox',
+                'task' => 'tasks',
+                'note' => 'notes',
+                default => null,
+            };
+            if ($key !== null) {
+                $grouped[$key][] = $item;
+            }
+        }
+
+        return $grouped;
     }
 
     /**

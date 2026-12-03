@@ -117,13 +117,16 @@ final class DocumentRootTest extends TestCase
         self::assertStringContainsString('- "v*"', $workflow);
         self::assertStringContainsString('needs: quality', $workflow);
         self::assertStringContainsString('contents: write', $workflow);
-        self::assertStringContainsString('vendor/.htaccess', $workflow);
-        self::assertStringContainsString('storage/.htaccess', $workflow);
-        self::assertStringContainsString('dir="personal-hub"', $workflow);
-        self::assertStringContainsString('zip -r -X "../${name}.zip" "${dir}"', $workflow);
-        self::assertStringNotContainsString('zip -r -X "../${name}.zip" "${name}"', $workflow);
-        self::assertStringContainsString('.zip.sha256', $workflow);
+        self::assertStringContainsString('php bin/build-release.php', $workflow);
+        self::assertStringContainsString('--prerelease', $workflow);
+        self::assertStringContainsString('--latest=false', $workflow);
+        self::assertStringContainsString('Ein Vorab-Tag darf das Release', $workflow);
+        self::assertStringNotContainsString('--clobber', $workflow);
         self::assertStringContainsString('GH_REPO: ${{ github.repository }}', $workflow);
+        $builder = (string) file_get_contents($root . '/src/Core/ReleaseBuilder.php');
+        self::assertStringContainsString('vendor/.htaccess', $builder);
+        self::assertStringContainsString('storage/.htaccess', $builder);
+        self::assertStringContainsString("'personal-hub'", $builder);
         self::assertStringNotContainsString('actions/checkout@v', $workflow);
         self::assertStringNotContainsString('shivammathur/setup-php@v', $workflow);
     }

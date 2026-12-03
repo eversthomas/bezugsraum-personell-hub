@@ -16,12 +16,15 @@ Voraussetzungen und Prüfliste gelten für beide Wege. Die Einrichtung im Browse
 
 ## Release erzeugen
 
-Das ZIP entsteht auf GitHub, ohne Terminal.
+Das ZIP entsteht auf GitHub, sobald ein Tag gepusht wird. Der Workflow startet erst, wenn die Qualitätsprüfung für denselben Tag grün ist. Er legt das Release an und hängt `personal-hub-` plus den Tag als `.zip` und als `.zip.sha256` an.
 
-1. In GitHub Desktop „View on GitHub“ öffnen. GitHub Desktop legt das Release nicht an.
-2. Auf der Projektseite Releases öffnen und ein neues Release anlegen.
-3. Den Tag neu vergeben, zum Beispiel `v0.1.0`, und das Release veröffentlichen.
-4. Der Workflow hängt danach `personal-hub-v0.1.0.zip` und `personal-hub-v0.1.0.zip.sha256` an dieses Release. Er startet erst, wenn die Qualitätsprüfung für denselben Tag grün ist. Die Seite neu laden, sobald der Lauf fertig ist.
+Vorabversion, dann die endgültige Fassung:
+
+1. Den Tag `vX.Y.Z-rc.N` setzen und pushen, zum Beispiel `v0.2.0-rc.1`. GitHub zeigt ihn als Pre-release und nicht als Latest.
+2. Das ZIP und die SHA-256-Datei aus diesem Pre-release laden und auf der Subdomain prüfen.
+3. Wenn es passt, den Tag `vX.Y.Z` ohne Zusatz setzen, zum Beispiel `v0.2.0`. Das ist ein normales Release und wird Latest. Der rc-Tag bleibt daneben liegen und ersetzt das bestehende Release nicht. Liegt die ZIP-Datei in einem Release schon, bricht der Lauf ab, statt sie zu überschreiben.
+
+Lokal, zum Ansehen ohne Tag: `composer install --no-dev`, danach `php bin/build-release.php v0.2.0-rc.1` oder `composer release -- v0.2.0-rc.1`. Die Dateien liegen unter `build/`. Dieser Ordner gehört nicht ins Repository.
 
 Im ZIP heißt der Ordner immer `personal-hub/`, ohne Version. Der Dateiname des ZIP behält die Version, zum Beispiel `personal-hub-v0.1.0.zip`. So lässt sich ein Update über die bestehende Installation entpacken, ohne das Domainziel zu ändern. Im Ordner liegen `vendor/`, `LICENSE`, `THIRD-PARTY-NOTICES.md` und leere Verzeichnisse `storage/logs`, `storage/cache`, `storage/sessions` und `storage/uploads`. `LICENSE` liegt absichtlich dabei: sie nennt den Urheber, das gehört zur MIT-Lizenz. Nicht darin liegen `docs/`, `README.md`, `CHANGELOG.md`, `.git`, `.github`, `.cursor`, `tests` und die Werkzeuge für Tests und Analyse. `config/config.php` und Schlüsseldateien fehlen ebenfalls.
 
@@ -59,7 +62,7 @@ Der Weg ist nur über HTTPS erreichbar, außer auf localhost. Falscher Dateicode
 ## Vor Ort prüfen
 
 - Das Release-ZIP entpacken: keine `.env`, keine `.pem`, keine `.key`, keine Reste von `tests/`, keine `config.php`, und `docs/` fehlt. Die Größe ansehen.
-- Den ersten Workflow-Lauf ansehen: Tag, Audit-Schritt, hochgeladenes ZIP samt SHA-256-Datei, Berechtigungen.
+- Den ersten Workflow-Lauf ansehen: Tag, Audit-Schritt, hochgeladenes ZIP samt SHA-256-Datei, Berechtigungen. Ein rc-Tag ist Pre-release und nicht Latest. Der spätere Tag ohne Zusatz lässt das Pre-release stehen.
 - Nach dem Einrichten `curl -I` auf eine statische Datei (Header) und den Cron-Aufruf mit Basic-Zugang prüfen.
 - Einen Cron-Lauf provozieren und im Protokoll prüfen, ob zuerst 401 und danach 200 kommt.
 - Nach der Einrichtung `config/config.php` und `config/keys/app.key` auf die Rechte 0600 prüfen. `storage/cron-credentials.php` entsteht erst mit dem Cron-Zugang unter „Sicherheit“ und hat dann ebenfalls 0600.

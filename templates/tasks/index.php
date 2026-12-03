@@ -114,5 +114,5 @@ $total = array_sum(array_map('count', $groups));
     </details>
     <?php endif; ?>
 
-    <p class="small"><a href="/export.json" download>Alle Daten als JSON exportieren</a></p>
+    <p class="small"><a href="/export.json" download>Inbox, Aufgaben und Notizen als JSON exportieren</a></p>
 </main>

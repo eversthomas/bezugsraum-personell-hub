@@ -40,6 +40,7 @@
     "scripts": {
         "test": "phpunit",
         "stan": "phpstan analyse --no-progress",
-        "cs": "php-cs-fixer fix --dry-run --diff"
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "release": "php bin/build-release.php"
     }
 }

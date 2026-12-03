@@ -45,4 +45,5 @@ foreach ($contexts as $context) {
         </li>
         <?php endforeach; ?>
     </ul>
+    <p class="small"><a href="/export.json" download>Inbox, Aufgaben und Notizen als JSON exportieren</a></p>
 </main>

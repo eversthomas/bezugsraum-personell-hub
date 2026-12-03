@@ -171,17 +171,23 @@ final class TaskControllerTest extends DbTestCase
         self::assertSame(404, $this->get('/notizen/99999')->status);
     }
 
-    public function testExportContainsItemsButIsAttachment(): void
+    public function testExportListsInboxTasksAndNotes(): void
     {
         $this->login();
-        $this->post('/aufgaben', ['title' => 'Export-Test']);
+        $this->post('/api/v1/items', ['text' => 'Export-Inbox']);
+        $this->post('/aufgaben', ['title' => 'Export-Aufgabe']);
+        $this->post('/notizen', ['title' => 'Export-Notiz', 'body' => 'Text der Notiz']);
         $response = $this->get('/export.json');
 
         self::assertSame(200, $response->status);
         self::assertStringContainsString('attachment', $response->headers['Content-Disposition']);
         $data = json_decode($response->body, true);
-        self::assertSame('Export-Test', $data['items'][0]['title']);
+        self::assertSame(['Export-Inbox'], array_column($data['inbox'], 'title'));
+        self::assertSame(['Export-Aufgabe'], array_column($data['tasks'], 'title'));
+        self::assertSame(['Export-Notiz'], array_column($data['notes'], 'title'));
+        self::assertSame('Text der Notiz', $data['notes'][0]['body']);
         self::assertArrayHasKey('contexts', $data);
+        self::assertArrayNotHasKey('items', $data);
     }
 
     public function testNotesAndTasksPostRequireCsrf(): void

@@ -238,10 +238,13 @@ final class TaskController
     /** @param array<string, string> $params */
     public function export(Request $request, array $params = []): Response
     {
+        $export = $this->service->export();
         $json = json_encode([
             'exported_at' => gmdate('c'),
             'contexts' => $this->contexts->all(),
-            'items' => $this->service->export(),
+            'inbox' => $export['inbox'],
+            'tasks' => $export['tasks'],
+            'notes' => $export['notes'],
         ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         return (new Response(200, $json, [

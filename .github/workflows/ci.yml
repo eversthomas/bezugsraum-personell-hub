@@ -45,7 +45,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
-          extensions: pdo_mysql, sodium, gd, intl, curl, mbstring, gmp
+          extensions: pdo_mysql, sodium, gd, intl, curl, mbstring, gmp, zip
 
       - name: Abhängigkeiten installieren
         run: composer install --no-interaction --prefer-dist
@@ -83,7 +83,10 @@ jobs:
         with:
           php-version: "8.3"
           coverage: none
-          extensions: pdo_mysql, sodium, gd, intl, curl, mbstring, gmp
+          extensions: pdo_mysql, sodium, gd, intl, curl, mbstring, gmp, zip
+
+      - name: Tag prüfen
+        run: php bin/build-release.php --plan "${GITHUB_REF_NAME}" >/dev/null
 
       - name: Abhängigkeiten für das Release installieren
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
@@ -92,50 +95,7 @@ jobs:
         run: composer audit
 
       - name: ZIP bauen
-        run: |
-          set -euo pipefail
-          printf '%s\n' 'Require all denied' > vendor/.htaccess
-          tag="${GITHUB_REF_NAME}"
-          if [[ ! "$tag" =~ ^v[0-9A-Za-z._-]+$ ]]; then
-            echo "Der Tagname eignet sich nicht als Dateiname."
-            exit 1
-          fi
-          name="personal-hub-${tag}"
-          dir="personal-hub"
-          mkdir -p "build/${dir}"
-          rsync -a \
-            --exclude '.git/' \
-            --exclude '.github/' \
-            --exclude '.cursor/' \
-            --exclude '/docs/' \
-            --exclude '/README.md' \
-            --exclude '/CHANGELOG.md' \
-            --exclude 'tests/' \
-            --exclude 'build/' \
-            --exclude 'phpunit.xml' \
-            --exclude 'phpunit.xml.dist' \
-            --exclude 'phpstan.neon' \
-            --exclude '.php-cs-fixer.dist.php' \
-            --exclude '.php-cs-fixer.cache' \
-            --exclude '.phpunit.cache/' \
-            --exclude 'config/config.php' \
-            --exclude 'config/keys/***' \
-            --exclude 'storage/***' \
-            ./ "build/${dir}/"
-          mkdir -p "build/${dir}/config/keys"
-          touch "build/${dir}/config/keys/.gitkeep"
-          for sub in logs cache sessions uploads; do
-            mkdir -p "build/${dir}/storage/${sub}"
-            touch "build/${dir}/storage/${sub}/.gitkeep"
-          done
-          cp storage/.htaccess "build/${dir}/storage/.htaccess"
-          (
-            cd build
-            zip -r -X "../${name}.zip" "${dir}"
-          )
-          sha256sum "${name}.zip" > "${name}.zip.sha256"
-          test -f "${name}.zip"
-          test -f "${name}.zip.sha256"
+        run: php bin/build-release.php "${GITHUB_REF_NAME}"
 
       - name: ZIP bereitstellen
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -143,8 +103,8 @@ jobs:
           name: release-zip
           if-no-files-found: error
           path: |
-            personal-hub-${{ github.ref_name }}.zip
-            personal-hub-${{ github.ref_name }}.zip.sha256
+            build/personal-hub-${{ github.ref_name }}.zip
+            build/personal-hub-${{ github.ref_name }}.zip.sha256
 
   publish:
     name: Release hochladen
@@ -156,6 +116,15 @@ jobs:
     env:
       GH_REPO: ${{ github.repository }}
     steps:
+      - name: Quelltext holen
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: PHP 8.3 einrichten
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: "8.3"
+          coverage: none
+
       - name: ZIP holen
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -167,13 +136,41 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          file="dist/personal-hub-${GITHUB_REF_NAME}.zip"
-          sum="${file}.sha256"
+          php bin/build-release.php --plan "${GITHUB_REF_NAME}" > plan.env
+          if grep -Ev '^(release|stable)=v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$|^(prerelease|latest)=[01]$|^zip=build/personal-hub-v[0-9.]+(-rc\.[0-9]+)?\.zip$|^sha256=build/personal-hub-v[0-9.]+(-rc\.[0-9]+)?\.zip\.sha256$' plan.env; then
+            echo "Ungültiger Release-Plan."
+            exit 1
+          fi
+          set -a
+          # shellcheck disable=SC1091
+          source plan.env
+          set +a
+          test "$release" = "${GITHUB_REF_NAME}"
+          if [[ "$prerelease" == 1 && "$release" == "$stable" ]]; then
+            echo "Ein Vorab-Tag darf das Release ${stable} nicht überschreiben."
+            exit 1
+          fi
+          file="dist/$(basename "$zip")"
+          sum="dist/$(basename "$sha256")"
           test -f "$file"
           test -f "$sum"
-          if ! gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release create "${GITHUB_REF_NAME}" \
-              --title "${GITHUB_REF_NAME}" \
-              --notes "Personal Hub ${GITHUB_REF_NAME}."
+          if [[ "$prerelease" == 1 ]]; then
+            notes="Personal Hub ${release}, Vorabversion."
+            flags=(--prerelease --latest=false)
+          else
+            notes="Personal Hub ${release}."
+            flags=(--latest)
           fi
-          gh release upload "${GITHUB_REF_NAME}" "$file" "$sum" --clobber
+          if gh release view "$release" >/dev/null 2>&1; then
+            if [[ "$prerelease" == 1 ]]; then
+              gh release edit "$release" --prerelease --latest=false
+            fi
+          else
+            gh release create "$release" --title "$release" --notes "$notes" "${flags[@]}"
+          fi
+          asset="$(basename "$file")"
+          if gh release view "$release" --json assets --jq '.assets[].name' | grep -Fxq "$asset"; then
+            echo "Das Release ${release} enthält ${asset} schon. Nichts wurde überschrieben."
+            exit 1
+          fi
+          gh release upload "$release" "$file" "$sum"

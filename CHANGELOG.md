@@ -29,7 +29,7 @@ Noch nicht veröffentlicht. Kein Git-Tag.
 - Installer: falscher Dokumentenstamm stoppt mit Hinweis auf das Domainziel im KAS. Ohne Einrichtungscode keine Systemprüfung. `.htaccess` sperrt die Ordner neben `public/`, auch im Release-ZIP.
 - Installer: ohne HTTPS nur noch für localhost, 127.0.0.1 und ::1. Nach dem Einrichtungscode wird die Sitzung erneuert. Der Verbindungstest wartet höchstens 3 Sekunden.
 - Installer: das Benutzerpasswort liegt im Entwurf nur als Hash, der Entwurf verfällt nach 30 Minuten. Schlüssel, Konfiguration, Cron-Zugang und Einrichtungscode entstehen mit den Rechten 0600.
-- Release: ein Workflow baut bei einem Tag `v*` das ZIP mit `vendor/` und hängt es an das GitHub-Release. Dokumentation außer `LICENSE` und `THIRD-PARTY-NOTICES.md` liegt nicht bei.
+- Release: ein Workflow baut bei einem Tag `vX.Y.Z` oder `vX.Y.Z-rc.N` dasselbe ZIP mit `vendor/` und die SHA-256-Datei. Ein rc-Tag wird als Pre-release veröffentlicht und nicht als Latest. Der endgültige Tag bleibt ein normales Release. Dokumentation außer `LICENSE` und `THIRD-PARTY-NOTICES.md` liegt nicht bei.
 - Projektfundament: Verzeichnisstruktur, Werkzeugkonfiguration und Dokumentation.
 - AP 1: Kern (Router, Container, Db, View, Session, CSRF, Crypto, Migrator), Module-Vertrag, Security-Header, Hell/Dunkel-Tokens mit Atkinson Hyperlegible Next.
 - AP 1: Anmeldung mit Passwort und TOTP, Sperre nach 5 Fehlversuchen für 15 Minuten, „Gerät merken“ (30 Tage, nur als Hash), Logout.
@@ -50,6 +50,7 @@ Noch nicht veröffentlicht. Kein Git-Tag.
 
 ### Fixed
 
+- `/export.json` nennt Inbox, Aufgaben und Notizen als eigene Listen `inbox`, `tasks` und `notes`.
 - Die Tagesansicht zeigt den gewählten Tag. Blättern in den Wochenrastern setzt den Tag nicht mehr auf Montag.
 - Termindetails bleiben im Blick: ab 1100 px ein Seitenpanel, darunter ein Blatt von unten. Der Fokus geht ins Panel und beim Schließen zurück auf den Termin.
 - Termine von 30 Minuten zeigen Uhrzeit und Titel in einer Zeile. Der Titel wird gekürzt, die Schrift bleibt mindestens 13 px, die Höhe folgt der Uhr.

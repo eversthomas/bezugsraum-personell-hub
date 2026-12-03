@@ -20,5 +20,6 @@
 .phpunit.cache/
 /phpunit.xml
 .php-cs-fixer.cache
+/build/
 /storage/sessions/*
 !/storage/sessions/.gitkeep

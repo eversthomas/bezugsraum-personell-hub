@@ -100,7 +100,7 @@ Stehen nach einem Update Datenbankänderungen aus, sehen angemeldete Personen nu
 
 ## Export
 
-`/export.json`, nur nach Anmeldung. Enthält die Einträge (Inbox, Aufgaben, Notizen). Kalenderquellen und Schnellzugriff sind nicht dabei.
+`/export.json`, nur nach Anmeldung. Drei Listen: `inbox`, `tasks`, `notes`. Kalenderquellen und Schnellzugriff sind nicht dabei.
 
 ## PWA und Mobil
 
