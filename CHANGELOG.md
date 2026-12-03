@@ -2,7 +2,7 @@
 
 ## [0.2.0]
 
-Noch nicht veröffentlicht. Kein Git-Tag.
+Vorabversion `v0.2.0-rc.1` vom 3. Dezember 2026 zum Test auf einer frischen Subdomain (`docs/test-subdomain.md`). Der Tag `v0.2.0` folgt nach bestandenem Test auf demselben Stand.
 
 ### Added
 
