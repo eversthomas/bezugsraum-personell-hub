@@ -3,6 +3,7 @@
 /** @var string|null $notice */
 /** @var string $username */
 /** @var string $csrf */
+/** @var bool $resetOpen */
 ?>
 <main class="auth-card card">
     <h1>Anmelden</h1>
@@ -25,4 +26,7 @@
         </div>
         <button class="btn btn--block" type="submit">Weiter</button>
     </form>
+    <?php if (!empty($resetOpen)) : ?>
+    <p class="auth-card__back"><a href="/login/zuruecksetzen">Zugang zurücksetzen</a></p>
+    <?php endif; ?>
 </main>

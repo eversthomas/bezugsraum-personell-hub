@@ -7,6 +7,7 @@ namespace App\Auth;
 use App\Core\Contracts\AuthenticatorInterface;
 use App\Core\Crypto;
 use App\Core\Csrf;
+use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Session;
 
@@ -38,6 +39,8 @@ final class AuthService implements AuthenticatorInterface
         private readonly Session $session,
         private readonly Csrf $csrf,
         ?\Closure $clock = null,
+        private readonly ?RecoveryCodeService $recovery = null,
+        private readonly ?Logger $logger = null,
     ) {
         $this->clock = $clock ?? static fn (): int => time();
     }
@@ -141,6 +144,22 @@ final class AuthService implements AuthenticatorInterface
             return new LoginResult(LoginStatus::Locked);
         }
 
+        if (RecoveryCode::normalize($code, RecoveryCode::LOGIN_GROUPS) !== null) {
+            if ($this->recovery !== null && $this->recovery->redeem($code)) {
+                $this->attempts->clearFailuresForIp($ipHash);
+                $this->cancelPending();
+                $this->completeLogin($user);
+                $this->logger?->log('info', 'auth.recovery_used', ['remaining' => $this->recovery->remaining()]);
+                $this->session->set('offer_totp', 1);
+
+                return new LoginResult(LoginStatus::LoggedIn, $this->rememberDevice($request, $user, $remember), true);
+            }
+            $this->attempts->record($ipHash, $userHash, false, $this->time($this->now()));
+            $this->logger?->log('info', 'auth.recovery_rejected');
+
+            return new LoginResult(LoginStatus::Invalid);
+        }
+
         $step = $this->totp->verify($this->crypto->decrypt($user->totpSecretEncrypted), $code, $this->now());
         if ($step === null || !$this->users->consumeTotpStep($user->id, $step)) {
             $this->attempts->record($ipHash, $userHash, false, $this->time($this->now()));
@@ -152,19 +171,113 @@ final class AuthService implements AuthenticatorInterface
         $this->cancelPending();
         $this->completeLogin($user);
 
-        $token = null;
-        if ($remember) {
-            $token = bin2hex(random_bytes(32));
-            $this->devices->create(
-                $user->id,
-                hash('sha256', $token),
-                $this->deviceLabel($request->userAgent()),
-                $this->time($this->now()),
-                $this->time($this->now() + self::DEVICE_DAYS * 86400),
-            );
+        return new LoginResult(LoginStatus::LoggedIn, $this->rememberDevice($request, $user, $remember));
+    }
+
+    /**
+     * Sperre für das Zurücksetzen. Null, wenn zu viele Versuche gelaufen sind.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public function resetGate(Request $request): ?array
+    {
+        $user = $this->users->findSole();
+        $name = $user === null ? '' : $user->username;
+        $ipHash = $this->crypto->hmac('ip', $request->ip());
+        $userHash = $this->crypto->hmac('user', mb_strtolower(mb_substr($name, 0, 190)));
+        $this->attempts->purgeOlderThan($this->time($this->now() - 86400));
+        if ($this->isLocked($ipHash, $userHash)) {
+            return null;
         }
 
-        return new LoginResult(LoginStatus::LoggedIn, $token);
+        return [$ipHash, $userHash];
+    }
+
+    public function noteFailure(string $ipHash, string $userHash): void
+    {
+        $this->attempts->record($ipHash, $userHash, false, $this->time($this->now()));
+    }
+
+    public function noteSuccess(string $ipHash, string $userHash): void
+    {
+        $this->clearFailures($ipHash, $userHash);
+    }
+
+    /**
+     * @param list<string> $codes
+     */
+    public function applyReset(string $passwordHash, string $totpEncrypted, array $codes): void
+    {
+        $user = $this->users->findSole();
+        if ($user === null) {
+            throw new \RuntimeException('Kein Konto.');
+        }
+        $this->users->updatePasswordHash($user->id, $passwordHash);
+        $this->users->updateTotp($user->id, $totpEncrypted);
+        $this->replaceRecoveryCodes($codes);
+        $this->devices->revokeAll($user->id);
+        $this->session->discardOthers();
+        $this->completeLogin($user);
+        $this->logger?->log('info', 'auth.reset_completed');
+    }
+
+    public function recoveryRemaining(): int
+    {
+        return $this->recovery?->remaining() ?? 0;
+    }
+
+    public function sessionOffer(): int
+    {
+        $flag = $this->session->get('offer_totp');
+
+        return $flag === 1 ? 1 : 0;
+    }
+
+    /** @param list<string> $codes */
+    public function replaceRecoveryCodes(array $codes): void
+    {
+        $this->recovery?->replace($codes);
+        $this->logger?->log('info', 'auth.recovery_replaced', ['count' => count($codes)]);
+    }
+
+    public function replaceTotp(string $encrypted): void
+    {
+        $user = $this->currentUser();
+        if ($user !== null) {
+            $this->users->updateTotp($user->id, $encrypted);
+            $this->current = null;
+        }
+    }
+
+    private function rememberDevice(Request $request, User $user, bool $remember): ?string
+    {
+        if (!$remember) {
+            return null;
+        }
+        $token = bin2hex(random_bytes(32));
+        $this->devices->create(
+            $user->id,
+            hash('sha256', $token),
+            $this->deviceLabel($request->userAgent()),
+            $this->time($this->now()),
+            $this->time($this->now() + self::DEVICE_DAYS * 86400),
+        );
+
+        return $token;
+    }
+
+    public function requirePassword(Request $request, string $password): void
+    {
+        $user = $this->currentUser() ?? throw new \InvalidArgumentException('Nicht angemeldet.');
+        $keys = $this->openAttempt($request, $user);
+        if ($keys === null) {
+            throw new \InvalidArgumentException('Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.');
+        }
+        if (!password_verify($password, $user->passwordHash)) {
+            $this->attempts->record($keys[0], $keys[1], false, $this->time($this->now()));
+            throw new \InvalidArgumentException('Das Passwort stimmt nicht.');
+        }
+        $this->clearFailures($keys[0], $keys[1]);
     }
 
     public function confirmPassword(Request $request, string $password): bool

@@ -29,10 +29,18 @@ Im ZIP heißt der Ordner immer `personal-hub/`, ohne Version. Der Dateiname des 
 1. Das Release-ZIP aus dem GitHub-Release herunterladen. Es enthält `vendor/`. Es enthält keine `config/config.php`, keine Schlüssel und keinen Inhalt von `storage/`. Die Datei heißt `personal-hub-` plus der Tag, zum Beispiel `personal-hub-v0.1.0.zip`. Der Ordner darin heißt immer `personal-hub/`.
 2. Das Archiv entpacken und hochladen, einschließlich der versteckten Dateien (`.htaccess`). `storage/` und `config/` müssen für PHP beschreibbar sein. Das Domainziel darf `personal-hub/` oder `personal-hub/public` sein. Ohne `mod_rewrite` und mit Ziel auf dem Projektordner erscheint ein Hinweis, die Anwendung startet nicht. `/.git`, `/.env` und die internen Ordner antworten mit 403.
 3. Die Subdomain im Browser öffnen. Die Systemprüfung zeigt grün, gelb und rot. Rot zuerst beheben. Gelb, zum Beispiel ein nicht erreichbarer Selbsttest oder nicht erkennbares `mod_headers`, hält nicht an. Steht die HTTPS-Zeile rot, das SSL-Zertifikat der Subdomain beim Hoster aktivieren.
-4. Datenbankzugang eintragen und die Verbindung prüfen. Danach Benutzername, Passwort (mindestens 12 Zeichen) und den Code aus der Authenticator-App. Der Benutzer entsteht erst, wenn der Code stimmt. Schlüssel und VAPID-Schlüssel legt der Installer an. Cron-Zugangsdaten erscheinen hier nicht.
+4. Datenbankzugang eintragen und die Verbindung prüfen. Danach Benutzername, Passwort (mindestens 12 Zeichen), den Code aus der Authenticator-App und die zehn Wiederherstellungscodes. Die Codes einmal herunterladen und bestätigen. Der Benutzer entsteht erst, wenn der Code stimmt. Schlüssel und VAPID-Schlüssel legt der Installer an. Cron-Zugangsdaten erscheinen hier nicht.
 5. Die Anmeldung öffnet sich. Unter „Sicherheit“ den Cron-Zugang erzeugen und im KAS eintragen, wie unter „Cron im KAS“ beschrieben. Die Angaben gibt es nur dieses eine Mal.
 6. Der Installer legt `storage/install.lock` an und löscht eine eventuell noch liegende `storage/install-code.txt`, `storage/install-attempts.txt` und `storage/allow-remote-db`. Die Installer-Pfade antworten danach mit 404, solange `config/config.php` existiert. Diese Datei nie löschen, wenn die Einrichtung bleiben soll.
 7. Unter „Kalenderquellen“ die ICS-Links eintragen, unter „Benachrichtigungen“ das Gerät aktivieren.
+
+## Zugang verloren
+
+Ohne Passwort und ohne Authenticator-App bleibt ein Wiederherstellungscode. Er wird auf der zweiten Anmeldeseite statt des App-Codes eingegeben, gilt einmal und führt danach zu „Sicherheit“, damit der Authenticator neu eingerichtet werden kann.
+
+Sind Passwort und alle Codes weg, legt man per FTP oder Dateimanager eine leere Datei `storage/reset-access` an. Die App schreibt beim nächsten Aufruf `storage/reset-code.txt` (Rechte 0600) mit einem Code. Die Login-Seite zeigt dann „Zugang zurücksetzen“. Der Code aus der Datei ist der erste Schritt. Die Seite nennt nur den Dateinamen, nicht den Code. Beide Dateien gelten 60 Minuten ab der Änderungszeit von `storage/reset-access`. Eine Datei mit Änderungszeit in der Zukunft ist ungültig. Abgelaufene Dateien werden entfernt. Die Login-Seite sagt nicht, warum der Weg fehlt. Danach neues Passwort, neuer Authenticator und neue Codes. Gespeichert wird erst, wenn der Bestätigungscode stimmt und die Codes als gesichert markiert sind. Andere Sitzungen und gemerkte Geräte enden. Die beiden Dateien werden danach gelöscht. Liegt eine Datei danach noch da, bittet „Sicherheit“, beide per FTP zu entfernen.
+
+Der Weg ist nur über HTTPS erreichbar, außer auf localhost. Falscher Dateicode und falscher Bestätigungscode zählen zur Anmeldesperre. Vor dem ersten Zurücksetzen nach einem Update einmal „Datenbank aktualisieren“ ausführen, sonst fehlt die Tabelle für die Codes.
 
 ## Prüfliste nach dem Einrichten
 

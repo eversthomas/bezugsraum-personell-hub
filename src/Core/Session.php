@@ -105,6 +105,21 @@ final class Session
         return $this->secure;
     }
 
+    /** Löscht andere Sitzungsdateien. Die aktuelle bleibt. Im Speicher-Modus gibt es keine Dateien. */
+    public function discardOthers(?string $keepId = null): void
+    {
+        if ($this->savePath === null || !is_dir($this->savePath)) {
+            return;
+        }
+        $keep = $keepId ?? session_id();
+        foreach (glob($this->savePath . '/sess_*') ?: [] as $file) {
+            if ($keep !== '' && basename($file) === 'sess_' . $keep) {
+                continue;
+            }
+            @unlink($file);
+        }
+    }
+
     /** Schreibt die Sitzung und gibt die Sperre frei, ohne sie zu löschen. */
     public function release(): void
     {

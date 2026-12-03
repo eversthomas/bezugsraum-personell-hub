@@ -7,12 +7,14 @@ namespace App\Auth;
 use App\Core\CronCredentials;
 use App\Core\CronCredentialStore;
 use App\Core\CronHeartbeat;
+use App\Core\Crypto;
 use App\Core\Csrf;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
 use App\Core\Time;
 use App\Core\View;
+use App\Install\TotpQr;
 
 final class SecurityController
 {
@@ -26,6 +28,9 @@ final class SecurityController
         private readonly CronCredentialStore $cronCredentials,
         private readonly string $appUrl,
         private readonly CaptureShortcut $shortcut,
+        private readonly TotpVerifier $totp,
+        private readonly TotpQr $qr,
+        private readonly Crypto $crypto,
         private readonly ?CronHeartbeat $heartbeat = null,
     ) {
     }
@@ -60,7 +65,92 @@ final class SecurityController
             'heartbeat' => $this->heartbeatView(),
             'canDetach' => function_exists('fastcgi_finish_request'),
             'shortcutEnabled' => $this->shortcut->enabled(),
+            'recoveryLeft' => $this->auth->recoveryRemaining(),
+            'pendingCodes' => $this->pendingCodes(),
+            'offerTotp' => $this->session->get('offer_totp') === 1,
+            'totpSecret' => $this->totpOfferSecret(),
+            'totpQr' => $this->totpOfferQr(),
+            'resetKeptFiles' => $this->session->get('reset_kept_files') === 1,
+            'codesSaved' => $this->session->get('recovery_saved') === 1,
         ]));
+    }
+
+    /** @param array<string, string> $params */
+    public function issueCodes(Request $request, array $params = []): Response
+    {
+        try {
+            $this->auth->requirePassword($request, $request->input('password'));
+        } catch (\InvalidArgumentException $e) {
+            return $this->back('error', $e->getMessage());
+        }
+        $this->session->remove('recovery_saved');
+        $this->session->set('recovery_pending', RecoveryCode::generateSet());
+
+        return Response::redirect(self::BASE);
+    }
+
+    /** @param array<string, string> $params */
+    public function keepCodes(Request $request, array $params = []): Response
+    {
+        $codes = $this->pendingCodes();
+        if ($codes === [] || $request->input('codes_saved') !== '1') {
+            return $this->back('error', 'Bitte bestätigen, dass die Codes gesichert sind.');
+        }
+        $this->auth->replaceRecoveryCodes($codes);
+        $this->session->remove('recovery_pending');
+        $this->session->remove('recovery_saved');
+        $this->session->remove('reset_kept_files');
+
+        return $this->back('ok', 'Neue Codes gespeichert. Die bisherigen gelten nicht mehr.');
+    }
+
+    /** @param array<string, string> $params */
+    public function dismissCodes(Request $request, array $params = []): Response
+    {
+        $this->session->remove('recovery_pending');
+        $this->session->remove('recovery_saved');
+        $this->session->remove('reset_kept_files');
+
+        return Response::redirect(self::BASE);
+    }
+
+    /** @param array<string, string> $params */
+    public function downloadCodes(Request $request, array $params = []): Response
+    {
+        $codes = $this->pendingCodes();
+        if ($codes === []) {
+            return Response::notFound();
+        }
+        $body = "Wiederherstellungscodes Personal Hub\nJeder Code gilt einmal.\n\n" . implode("\n", $codes) . "\n";
+
+        return new Response(200, $body, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="wiederherstellungscodes.txt"',
+        ]);
+    }
+
+    /** @param array<string, string> $params */
+    public function confirmTotp(Request $request, array $params = []): Response
+    {
+        $secret = $this->session->get('totp_new_secret');
+        if (!is_string($secret) || $secret === '') {
+            return $this->back('error', 'Bitte die Einrichtung neu beginnen.');
+        }
+        $gate = $this->auth->resetGate($request);
+        if ($gate === null) {
+            return $this->back('error', 'Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.');
+        }
+        if ($this->totp->verify($secret, $request->input('code'), time()) === null) {
+            $this->auth->noteFailure($gate[0], $gate[1]);
+
+            return $this->back('error', 'Der Code stimmt nicht.');
+        }
+        $this->auth->noteSuccess($gate[0], $gate[1]);
+        $this->auth->replaceTotp($this->crypto->encrypt($secret));
+        $this->session->remove('offer_totp');
+        $this->session->remove('totp_new_secret');
+
+        return $this->back('ok', 'Authenticator neu eingerichtet. Der bisherige gilt nicht mehr.');
     }
 
     /** @param array<string, string> $params */
@@ -158,6 +248,51 @@ final class SecurityController
         $this->auth->revokeAllDevices();
 
         return $this->back('ok', 'Alle gemerkten Geräte wurden entfernt.');
+    }
+
+    /** @return list<string> */
+    private function pendingCodes(): array
+    {
+        $codes = $this->session->get('recovery_pending');
+        if (!is_array($codes)) {
+            return [];
+        }
+        $clean = [];
+        foreach ($codes as $code) {
+            if (is_string($code) && RecoveryCode::normalize($code, RecoveryCode::LOGIN_GROUPS) !== null) {
+                $clean[] = $code;
+            }
+        }
+
+        return $clean;
+    }
+
+    private function totpOfferSecret(): string
+    {
+        if ($this->session->get('offer_totp') !== 1) {
+            return '';
+        }
+        $current = $this->session->get('totp_new_secret');
+        if (is_string($current) && $current !== '') {
+            return $current;
+        }
+        $secret = $this->totp->generateSecret();
+        $this->session->set('totp_new_secret', $secret);
+
+        return $secret;
+    }
+
+    private function totpOfferQr(): ?string
+    {
+        $secret = $this->session->get('totp_new_secret');
+        if (!is_string($secret) || $secret === '') {
+            return null;
+        }
+        try {
+            return $this->qr->dataUri($this->totp->provisioningUri($secret, 'hub', 'Personal Hub'));
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private function back(string $type, string $message): Response

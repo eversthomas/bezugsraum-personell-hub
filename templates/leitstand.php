@@ -3,6 +3,7 @@
 /** @var array{today: list<array{title: string, location: string, allDay: bool, when: string, source: string, class: string}>, upcoming: list<array{title: string, location: string, allDay: bool, when: string, source: string, class: string}>, inbox: list<array{id: int, title: string, when: string}>, inboxCount: int, tasks: array{overdue: int, today: int, items: list<array{id: int, title: string, due: ?string, context: ?string, recurring: bool}>}} $home */
 /** @var list<\App\Links\QuickLink> $linkRows */
 /** @var array<string, string> $linkColors */
+/** @var int $recoveryLeft */
 
 $eventList = static function (array $events, string $empty): void {
     if ($events === []) {
@@ -23,6 +24,9 @@ $eventList = static function (array $events, string $empty): void {
 };
 ?>
 <main class="leitstand" data-home>
+    <?php if ($recoveryLeft < 3) : ?>
+    <p class="notice notice--warn">Weniger als drei Wiederherstellungscodes übrig. <a href="/einstellungen/sicherheit">Neue Codes erzeugen</a></p>
+    <?php endif; ?>
     <section class="quick" aria-label="Schnell erfassen">
         <?php
         $prefill = '';

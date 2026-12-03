@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Auth\RecoveryCodeService;
 use App\Calendar\CalendarService;
 use App\Core\Contracts\ModuleInterface;
 use App\Items\ItemService;
@@ -28,6 +29,7 @@ final class CoreModule implements ModuleInterface
             $container->get(ItemService::class),
             $container->get(TaskService::class),
             $container->get(QuickLinkService::class),
+            $container->get(RecoveryCodeService::class),
         );
         $router->get('/', fn (Request $request, array $params) => $home()->show($request, $params), Router::AUTH_REDIRECT);
         $router->get('/api/v1/home', fn (Request $request, array $params) => $home()->summary($request, $params));

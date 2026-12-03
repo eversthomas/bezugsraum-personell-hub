@@ -5,6 +5,7 @@
 /** @var string $secret */
 /** @var string|null $qr */
 /** @var list<string> $errors */
+/** @var list<string> $recoveryCodes */
 ?>
 <main class="auth-card card">
     <h1>Einrichten</h1>
@@ -35,10 +36,21 @@
             <input class="input" id="account-password" name="password" type="password" autocomplete="new-password" required>
             <span class="muted">Mindestens <?= e((string) $minLength) ?> Zeichen.</span>
         </div>
+        <h2>Wiederherstellungscodes</h2>
+        <ul class="code-list">
+            <?php foreach ($recoveryCodes as $recoveryCode) : ?>
+            <li><code class="secret"><?= e($recoveryCode) ?></code></li>
+            <?php endforeach; ?>
+        </ul>
+        <p><a class="btn btn--quiet" href="/einrichten/codes.txt">Herunterladen als .txt</a></p>
         <div class="field">
             <label for="totp-code">Code</label>
             <input class="input input--code" id="totp-code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" required>
         </div>
+        <label class="check">
+            <input type="checkbox" name="codes_saved" value="1" required>
+            Ich habe die Codes gesichert
+        </label>
         <button class="btn btn--block" type="submit">Einrichtung abschließen</button>
     </form>
 </main>

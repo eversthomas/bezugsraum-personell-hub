@@ -17,6 +17,9 @@ interface InstallActions
 
     public function createUser(Config $config, Crypto $crypto, string $username, string $passwordHash, string $totpSecret): void;
 
+    /** @param list<string> $codeHashes */
+    public function storeRecoveryCodes(Config $config, array $codeHashes): void;
+
     public function removeUser(Config $config, string $username): void;
 
     /** @return array{publicKey: string, privateKey: string} */

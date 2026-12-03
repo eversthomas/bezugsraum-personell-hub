@@ -200,6 +200,7 @@ final class FinishStepTest extends TestCase
             'username' => 'tom',
             'password' => $accountPassword,
             'code' => (new TotpVerifier())->codeAt($secret, time()),
+            'codes_saved' => '1',
         ]));
 
         self::assertSame(303, $done->status);
@@ -246,6 +247,7 @@ final class FinishStepTest extends TestCase
             'username' => 'tom',
             'password' => 'benutzer-passwort',
             'code' => $code,
+            'codes_saved' => '1',
         ]));
 
         self::assertSame(401, $response->status);
@@ -367,6 +369,10 @@ final class RecordingInstallActions implements InstallActions
             }
             file_put_contents($path, "<?php\ndeclare(strict_types=1);\n\nreturn [];\n");
         }
+    }
+
+    public function storeRecoveryCodes(Config $config, array $codeHashes): void
+    {
     }
 
     public function vapid(): array

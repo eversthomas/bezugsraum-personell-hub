@@ -202,6 +202,10 @@ final class DraftSecretActions implements InstallActions
     {
     }
 
+    public function storeRecoveryCodes(Config $config, array $codeHashes): void
+    {
+    }
+
     public function vapid(): array
     {
         return ['publicKey' => 'vapid-public-test', 'privateKey' => 'vapid-private-test'];

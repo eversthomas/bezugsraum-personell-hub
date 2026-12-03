@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Auth\RecoveryCodeService;
 use App\Calendar\CalendarService;
 use App\Items\Item;
 use App\Items\ItemService;
@@ -22,6 +23,7 @@ final class HomeController
         private readonly ItemService $items,
         private readonly TaskService $tasks,
         private readonly QuickLinkService $links,
+        private readonly RecoveryCodeService $recovery,
     ) {
     }
 
@@ -37,6 +39,7 @@ final class HomeController
             'home' => $this->payload(),
             'linkRows' => $this->links->all(),
             'linkColors' => $this->links->contextColors(),
+            'recoveryLeft' => $this->recovery->remaining(),
         ]);
 
         return Response::html($html);

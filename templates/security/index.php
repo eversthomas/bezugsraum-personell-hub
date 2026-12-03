@@ -7,11 +7,80 @@
 /** @var array{at: string, trigger: string}|null $heartbeat */
 /** @var bool $canDetach */
 /** @var bool $shortcutEnabled */
+/** @var int $recoveryLeft */
+/** @var list<string> $pendingCodes */
+/** @var bool $offerTotp */
+/** @var string $totpSecret */
+/** @var string|null $totpQr */
+/** @var bool $resetKeptFiles */
+/** @var bool $codesSaved */
 ?>
 <main class="page page--narrow">
     <h1>Sicherheit</h1>
     <?php if ($flash !== null) : ?>
     <div class="notice notice--<?= e($flash['type'] === 'ok' ? 'ok' : 'error') ?>" role="status"><?= e($flash['message']) ?></div>
+    <?php endif; ?>
+
+    <?php if ($resetKeptFiles) : ?>
+    <div class="notice notice--warn" role="status">Bitte storage/reset-access und storage/reset-code.txt per FTP löschen. Der Weg bleibt sonst gesperrt.</div>
+    <?php endif; ?>
+
+    <h2>Wiederherstellung</h2>
+    <section class="card">
+        <p><?= $recoveryLeft === 0 ? 'Keine Wiederherstellungscodes.' : 'Noch ' . e((string) $recoveryLeft) . ' von 10 Codes übrig.' ?></p>
+        <?php if ($pendingCodes !== []) : ?>
+        <ul class="code-list">
+            <?php foreach ($pendingCodes as $code) : ?>
+            <li><code class="secret"><?= e($code) ?></code></li>
+            <?php endforeach; ?>
+        </ul>
+        <p><a class="btn btn--quiet" href="/einstellungen/sicherheit/codes.txt">Herunterladen als .txt</a></p>
+            <?php if ($codesSaved) : ?>
+        <form method="post" action="/einstellungen/sicherheit/codes/schliessen">
+            <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+            <button class="btn" type="submit">Schließen</button>
+        </form>
+            <?php else : ?>
+        <form method="post" action="/einstellungen/sicherheit/codes/sichern">
+            <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+            <label class="check">
+                <input type="checkbox" name="codes_saved" value="1" required>
+                Ich habe die Codes gesichert
+            </label>
+            <div class="actions"><button class="btn" type="submit">Codes übernehmen</button></div>
+        </form>
+            <?php endif; ?>
+        <?php else : ?>
+        <form method="post" action="/einstellungen/sicherheit/codes">
+            <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+            <div class="field">
+                <label for="codes-password">Passwort</label>
+                <input class="input" id="codes-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="actions"><button class="btn" type="submit">Neue Codes erzeugen</button></div>
+        </form>
+        <?php endif; ?>
+    </section>
+
+    <?php if ($offerTotp) : ?>
+    <h2>Authenticator neu einrichten</h2>
+    <section class="card">
+        <p>Der bisherige Authenticator gilt, bis dieser Code stimmt.</p>
+        <?php if ($totpQr !== null) : ?>
+        <img class="qr" src="<?= e($totpQr) ?>" alt="QR-Code für den zweiten Faktor" width="220" height="220">
+        <?php endif; ?>
+        <?php if ($totpSecret !== '') : ?>
+        <p><span class="muted">Schlüssel</span> <code class="secret"><?= e($totpSecret) ?></code></p>
+        <?php endif; ?>
+        <form method="post" action="/einstellungen/sicherheit/totp">
+            <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+            <div class="field">
+                <label for="totp-new">Bestätigungscode</label>
+                <input class="input input--code" id="totp-new" name="code" type="text" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required>
+            </div>
+            <div class="actions"><button class="btn" type="submit">Authenticator übernehmen</button></div>
+        </form>
+    </section>
     <?php endif; ?>
 
     <h2>Tastatur</h2>

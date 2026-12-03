@@ -15,6 +15,7 @@ final class AuthController
         private readonly AuthService $auth,
         private readonly View $view,
         private readonly Csrf $csrf,
+        private readonly AccessReset $reset,
         private readonly bool $trustProxy = false,
     ) {
     }
@@ -30,6 +31,7 @@ final class AuthController
         return $this->page('auth/login', [
             'error' => null,
             'username' => '',
+            'resetOpen' => $this->reset->open($request),
             'notice' => ($request->query['eingerichtet'] ?? '') === '1'
                 ? 'Die Einrichtung ist abgeschlossen. Bitte anmelden.'
                 : null,
@@ -48,10 +50,12 @@ final class AuthController
             LoginStatus::Locked => $this->page('auth/login', [
                 'error' => 'Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.',
                 'username' => $username,
+                'resetOpen' => false,
             ], 429),
             LoginStatus::Invalid => $this->page('auth/login', [
                 'error' => 'Anmeldung nicht möglich. Bitte Eingaben prüfen.',
                 'username' => $username,
+                'resetOpen' => $this->reset->open($request),
             ], 401),
         };
     }
@@ -76,7 +80,7 @@ final class AuthController
         $result = $this->auth->attemptTotp($request, $request->input('code'), $remember);
 
         if ($result->status === LoginStatus::LoggedIn) {
-            $response = Response::redirect('/');
+            $response = Response::redirect($result->viaRecovery ? '/einstellungen/sicherheit' : '/');
             if ($result->deviceToken !== null) {
                 $response = $response->withCookie(DeviceCookie::NAME, $result->deviceToken, [
                     'expires' => time() + AuthService::DEVICE_DAYS * 86400,
@@ -93,6 +97,7 @@ final class AuthController
             return $this->page('auth/login', [
                 'error' => 'Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.',
                 'username' => '',
+                'resetOpen' => false,
             ], 429);
         }
         if (!$this->auth->hasPendingTotp()) {

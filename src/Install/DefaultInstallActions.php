@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Install;
 
+use App\Auth\RecoveryCodeRepository;
 use App\Auth\UserRepository;
 use App\Core\Config;
 use App\Core\CronCredentials;
@@ -32,6 +33,14 @@ final class DefaultInstallActions implements InstallActions
             throw new \RuntimeException('Der Benutzer existiert bereits.');
         }
         $users->create($username, $passwordHash, $crypto->encrypt($totpSecret), gmdate('Y-m-d H:i:s'));
+    }
+
+    public function storeRecoveryCodes(Config $config, array $codeHashes): void
+    {
+        if ($codeHashes === []) {
+            return;
+        }
+        (new RecoveryCodeRepository(Db::connect($config)))->replace($codeHashes, gmdate('Y-m-d H:i:s'));
     }
 
     public function removeUser(Config $config, string $username): void

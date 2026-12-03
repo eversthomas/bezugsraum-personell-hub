@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Install;
 
 use App\Auth\AuthService;
+use App\Auth\RecoveryCode;
 use App\Auth\TotpVerifier;
 use App\Core\Csrf;
 use App\Core\Request;
@@ -19,6 +20,7 @@ use App\Core\View;
 final class InstallController
 {
     private const SECRET = 'install_totp_secret';
+    private const CODES = 'install_recovery_codes';
 
     public function __construct(
         private readonly SystemCheck $check,
@@ -56,6 +58,9 @@ final class InstallController
         }
         if ($request->method === 'GET' && $path === '/einrichten/konto') {
             return $this->showAccount($request);
+        }
+        if ($request->method === 'GET' && $path === '/einrichten/codes.txt') {
+            return $this->downloadCodes();
         }
         if ($request->method === 'GET' && ($path === '/' || $path === '/einrichten')) {
             return $this->checkPage($request);
@@ -184,6 +189,7 @@ final class InstallController
             'minLength' => AuthService::MIN_PASSWORD_LENGTH,
             'secret' => $secret,
             'qr' => $qr,
+            'recoveryCodes' => $this->recoveryCodes(),
         ], $status);
     }
 
@@ -200,6 +206,9 @@ final class InstallController
         $username = trim($request->input('username'));
         $password = $request->input('password');
         $errors = $this->accountErrors($username, $password);
+        if ($request->input('codes_saved') !== '1') {
+            $errors[] = 'Bitte bestätigen, dass die Codes gesichert sind.';
+        }
         if ($errors !== []) {
             return $this->accountForm($request, $errors);
         }
@@ -207,12 +216,15 @@ final class InstallController
         if ($this->totp->verify($secret, $request->input('code'), time()) === null) {
             return $this->accountForm($request, ['Der Code stimmt nicht.'], 401);
         }
+        $codes = $this->recoveryCodes();
         try {
-            $this->finisher->finish($database, $username, password_hash($password, PASSWORD_DEFAULT), $secret);
+            $this->finisher->finish($database, $username, password_hash($password, PASSWORD_DEFAULT), $secret, $codes);
         } catch (InstallException) {
             return $this->accountForm($request, ['Die Einrichtung konnte nicht abgeschlossen werden. Es wurde keine Konfiguration geschrieben.']);
         }
         $secure = $this->session->secure();
+        $this->session->remove(self::CODES);
+        $this->session->remove(self::SECRET);
         $this->session->clear();
 
         return Response::redirect('/login?eingerichtet=1')->withCookie(Session::NAME, '', [
@@ -250,6 +262,33 @@ final class InstallController
         $this->session->set(self::SECRET, $secret);
 
         return $secret;
+    }
+
+    /** @return list<string> */
+    private function recoveryCodes(): array
+    {
+        $current = $this->session->get(self::CODES);
+        if (is_array($current) && count($current) === RecoveryCode::SET_SIZE) {
+            return array_values(array_map('strval', $current));
+        }
+        $codes = RecoveryCode::generateSet();
+        $this->session->set(self::CODES, $codes);
+
+        return $codes;
+    }
+
+    private function downloadCodes(): Response
+    {
+        $codes = $this->session->get(self::CODES);
+        if (!is_array($codes) || $codes === []) {
+            return Response::notFound();
+        }
+        $body = "Wiederherstellungscodes Personal Hub\nJeder Code gilt einmal.\n\n" . implode("\n", array_map('strval', $codes)) . "\n";
+
+        return new Response(200, $body, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="wiederherstellungscodes.txt"',
+        ]);
     }
 
     private function guardAccount(Request $request): ?Response

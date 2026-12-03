@@ -304,6 +304,16 @@ select.input {
     background: var(--paper);
 }
 
+.code-list {
+    padding: 0;
+    margin: 0 0 var(--space-3);
+    list-style: none;
+}
+
+.code-list li + li {
+    margin-top: var(--space-2);
+}
+
 .secret {
     display: block;
     margin-bottom: var(--space-4);

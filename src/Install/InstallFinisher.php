@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Install;
 
+use App\Auth\RecoveryCodeService;
 use App\Core\Config;
 use App\Core\Crypto;
 use App\Core\RestrictedFile;
@@ -22,13 +23,14 @@ final class InstallFinisher
     /**
      * @param array{host: string, port: int, name: string, user: string, password: string, url: string, timezone: string} $database
      * @param string $passwordHash bereits gehasht, nicht das Klartextpasswort
+     * @param list<string> $recoveryCodes Klartext, wird vor dem Speichern gehasht
      */
-    public function finish(array $database, string $username, string $passwordHash, string $totpSecret): InstallResult
+    public function finish(array $database, string $username, string $passwordHash, string $totpSecret, array $recoveryCodes = []): InstallResult
     {
         $lock = $this->root . '/storage/install.lock';
         $handle = $this->openLock($lock);
         try {
-            return $this->finishWhileLocked($handle, $database, $username, $passwordHash, $totpSecret);
+            return $this->finishWhileLocked($handle, $database, $username, $passwordHash, $totpSecret, $recoveryCodes);
         } finally {
             flock($handle, LOCK_UN);
             fclose($handle);
@@ -38,8 +40,9 @@ final class InstallFinisher
     /**
      * @param resource $handle
      * @param array{host: string, port: int, name: string, user: string, password: string, url: string, timezone: string} $database
+     * @param list<string> $recoveryCodes
      */
-    private function finishWhileLocked($handle, array $database, string $username, string $passwordHash, string $totpSecret): InstallResult
+    private function finishWhileLocked($handle, array $database, string $username, string $passwordHash, string $totpSecret, array $recoveryCodes): InstallResult
     {
         $configPath = $this->root . '/config/config.php';
         if (is_file($configPath)) {
@@ -65,8 +68,16 @@ final class InstallFinisher
             }
             $this->actions->migrate($dbConfig);
             $vapid = $this->actions->vapid();
-            $this->actions->createUser($dbConfig, Crypto::fromFile($keyPath), $username, $passwordHash, $totpSecret);
+            $crypto = Crypto::fromFile($keyPath);
+            $this->actions->createUser($dbConfig, $crypto, $username, $passwordHash, $totpSecret);
             $userCreated = true;
+            if ($recoveryCodes !== []) {
+                $hashes = [];
+                foreach ($recoveryCodes as $code) {
+                    $hashes[] = $crypto->hmac(RecoveryCodeService::PURPOSE, $code);
+                }
+                $this->actions->storeRecoveryCodes($dbConfig, $hashes);
+            }
             $this->writeConfig($configPath, $database, $vapid);
             $result = new InstallResult($username);
         } catch (\Throwable) {

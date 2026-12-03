@@ -37,6 +37,19 @@ final class UserRepository
         $this->db->execute('UPDATE users SET password_hash = ? WHERE id = ?', [$hash, $id]);
     }
 
+    public function updateTotp(int $id, string $encrypted): void
+    {
+        $this->db->execute(
+            'UPDATE users SET totp_secret_encrypted = ?, totp_last_step = 0 WHERE id = ?',
+            [$encrypted, $id],
+        );
+    }
+
+    public function findSole(): ?User
+    {
+        return $this->hydrate($this->db->fetchOne('SELECT * FROM users ORDER BY id LIMIT 1'));
+    }
+
     /**
      * Merkt den zuletzt benutzten TOTP-Zeitschritt. Gibt false zurück, wenn er schon verbraucht war
      * (Schutz gegen Wiederverwendung desselben Codes).
