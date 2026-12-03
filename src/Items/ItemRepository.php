@@ -41,7 +41,7 @@ final class ItemRepository
     public function byType(string $type, int $limit = 200): array
     {
         $rows = $this->db->fetchAll(
-            'SELECT * FROM items WHERE type = ? AND archived_at IS NULL ORDER BY created_at DESC, id DESC LIMIT ' . max(1, min(1000, $limit)),
+            'SELECT * FROM items WHERE type = ? AND archived_at IS NULL AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT ' . max(1, min(1000, $limit)),
             [$type],
         );
 
@@ -50,7 +50,7 @@ final class ItemRepository
 
     public function countByType(string $type): int
     {
-        return (int) $this->db->fetchValue('SELECT COUNT(*) FROM items WHERE type = ? AND archived_at IS NULL', [$type]);
+        return (int) $this->db->fetchValue('SELECT COUNT(*) FROM items WHERE type = ? AND archived_at IS NULL AND deleted_at IS NULL', [$type]);
     }
 
     public function sort(int $id, string $type, ?string $context, ?string $dueDate, string $now): bool
@@ -99,7 +99,7 @@ final class ItemRepository
     /** @return list<Item> offene Aufgaben, optional eines Kontexts */
     public function openTasks(?string $context): array
     {
-        $sql = "SELECT * FROM items WHERE type = 'task' AND done_at IS NULL AND archived_at IS NULL";
+        $sql = "SELECT * FROM items WHERE type = 'task' AND done_at IS NULL AND archived_at IS NULL AND deleted_at IS NULL";
         $params = [];
         if ($context !== null) {
             $sql .= ' AND context = ?';
@@ -114,7 +114,7 @@ final class ItemRepository
     public function doneTasks(int $limit = 15): array
     {
         $rows = $this->db->fetchAll(
-            "SELECT * FROM items WHERE type = 'task' AND done_at IS NOT NULL AND archived_at IS NULL "
+            "SELECT * FROM items WHERE type = 'task' AND done_at IS NOT NULL AND archived_at IS NULL AND deleted_at IS NULL "
             . 'ORDER BY done_at DESC LIMIT ' . max(1, min(100, $limit)),
         );
 
@@ -133,7 +133,7 @@ final class ItemRepository
             return [];
         }
         $like = '%' . addcslashes($query, '\\%_') . '%';
-        $sql = 'SELECT * FROM items WHERE type = ? AND archived_at IS NULL AND (title LIKE ? OR body LIKE ?)';
+        $sql = 'SELECT * FROM items WHERE type = ? AND archived_at IS NULL AND deleted_at IS NULL AND (title LIKE ? OR body LIKE ?)';
         if ($type === 'task') {
             $sql .= ' AND done_at IS NULL';
         }
@@ -145,7 +145,7 @@ final class ItemRepository
     /** @return list<Item> */
     public function searchNotes(string $query, ?string $context): array
     {
-        $sql = "SELECT * FROM items WHERE type = 'note' AND archived_at IS NULL";
+        $sql = "SELECT * FROM items WHERE type = 'note' AND archived_at IS NULL AND deleted_at IS NULL";
         $params = [];
         if ($query !== '') {
             $like = '%' . addcslashes($query, '\\%_') . '%';
@@ -165,7 +165,7 @@ final class ItemRepository
     public function tasksDueUntil(string $untilDate): array
     {
         $rows = $this->db->fetchAll(
-            "SELECT * FROM items WHERE type = 'task' AND done_at IS NULL AND archived_at IS NULL "
+            "SELECT * FROM items WHERE type = 'task' AND done_at IS NULL AND archived_at IS NULL AND deleted_at IS NULL "
             . 'AND due_date IS NOT NULL AND due_date <= ? ORDER BY due_date, id LIMIT 200',
             [$untilDate],
         );
@@ -208,11 +208,11 @@ final class ItemRepository
         return $this->db->execute('DELETE FROM items WHERE id = ?', [$id]) === 1;
     }
 
-    /** Markiert einen Eintrag als gelöscht. Dateien bleiben, bis der Cron aufräumt. */
+    /** Markiert einen Eintrag als gelöscht. archived_at bleibt unberührt, Dateien auch. */
     public function markDeleted(int $id, string $now): bool
     {
         return $this->db->execute(
-            'UPDATE items SET archived_at = ?, updated_at = ? WHERE id = ? AND archived_at IS NULL',
+            'UPDATE items SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
             [$now, $now, $id],
         ) === 1;
     }
@@ -220,17 +220,17 @@ final class ItemRepository
     public function restore(int $id, string $now): bool
     {
         return $this->db->execute(
-            'UPDATE items SET archived_at = NULL, updated_at = ? WHERE id = ? AND archived_at IS NOT NULL',
+            'UPDATE items SET deleted_at = NULL, updated_at = ? WHERE id = ? AND deleted_at IS NOT NULL',
             [$now, $id],
         ) === 1;
     }
 
     /** @return list<int> */
-    public function idsArchivedBefore(string $before): array
+    public function idsDeletedBefore(string $before): array
     {
         $ids = [];
         foreach ($this->db->fetchAll(
-            'SELECT id FROM items WHERE archived_at IS NOT NULL AND archived_at < ? ORDER BY id',
+            'SELECT id FROM items WHERE deleted_at IS NOT NULL AND deleted_at < ? ORDER BY id',
             [$before],
         ) as $row) {
             $ids[] = (int) $row['id'];

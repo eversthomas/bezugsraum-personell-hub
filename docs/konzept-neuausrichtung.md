@@ -83,6 +83,8 @@ Bestehende Tabellen, die bleiben: `users`, `login_attempts`, `trusted_devices`, 
 
 `items` erhält `priority` (Standard 2), `project_id` (nullable) und `sorted_page_id` (nullable). Inbox und Aufgabe teilen sich die Zeile weiter: Einsortieren als Aufgabe ändert `type`. Das ist ADR 0002, eingeschränkt auf diese beiden Arten.
 
+`archived_at` und `deleted_at` sind zwei verschiedene Zustände. `archived_at` heißt aufbewahrt: migrierte Notizen und Inbox-Einträge, die auf ihre Seite zeigen. Diese Zeilen bleiben. `deleted_at` ist die Löschmarkierung. Löschen und Rückgängig setzen nur sie. Der Cron `items.purge` entfernt nur Zeilen, deren `deleted_at` älter als 24 Stunden ist, und fasst `archived_at` nie an.
+
 `settings` nimmt die Schwellen des Leitstands auf. Keine neue Tabelle dafür.
 
 Erinnerungen, Wiederholung und `client_uuid` der Inbox bleiben, wo sie sind.
@@ -236,7 +238,7 @@ Zuerst entsteht eine herunterladbare Sicherung des heutigen Stands (Etappe 1). E
 
 Für jede heutige Zeile `items.type = 'note'` und `archived_at IS NULL` entsteht eine Seite.
 
-Das Ziel ist ein Notizbuch „Bisherige Notizen“. Je Kontext, der an solchen Notizen vorkommt, ein Abschnitt mit dem Kontextnamen. Notizen ohne Kontext liegen im Abschnitt „Ohne Kontext“. Titel, Kontext-Information und Fotos bleiben erhalten. Fotos ziehen von `item_media` nach `page_media`. Die Item-Zeile bekommt `archived_at` und `sorted_page_id`. Sie wird nicht gelöscht. Die Notizliste liest sie nicht mehr, die Suche auch nicht, sonst erschiene jeder Text doppelt.
+Das Ziel ist ein Notizbuch „Bisherige Notizen“. Je Kontext, der an solchen Notizen vorkommt, ein Abschnitt mit dem Kontextnamen. Notizen ohne Kontext liegen im Abschnitt „Ohne Kontext“. Titel, Kontext-Information und Fotos bleiben erhalten. Fotos ziehen von `item_media` nach `page_media`. Die Item-Zeile bekommt `archived_at` und `sorted_page_id`. Sie wird nicht gelöscht. `archived_at` ist diese Aufbewahrung, nicht die Löschmarkierung `deleted_at`. Die Notizliste liest sie nicht mehr, die Suche auch nicht, sonst erschiene jeder Text doppelt.
 
 `body_legacy` behält das Markdown unverändert. `body_json` entsteht durch eine bestmögliche Umwandlung der Teilmenge, die der Editor kann: Absätze, Überschriften, Listen, Betonung, Links, Zitate, Code. Was die Umwandlung nicht abbilden kann, bleibt als Absatz im Klartext erhalten und zusätzlich vollständig in `body_legacy`. Es wird kein Markdown still verworfen.
 

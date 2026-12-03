@@ -115,18 +115,38 @@ final class ItemServiceTest extends DbTestCase
         $id = $this->service->capture('Weg damit')['item']->id;
         $this->service->delete($id);
         self::assertSame([], $this->service->inbox());
-        self::assertNotNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
+        self::assertNotNull($this->db->fetchValue('SELECT deleted_at FROM items WHERE id = ?', [$id]));
+        self::assertNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
         self::assertSame([], $this->service->expiredIds());
 
         $this->service->restore($id);
         self::assertSame('Weg damit', $this->service->inbox()[0]->title);
 
         $this->service->delete($id);
-        $this->db->execute('UPDATE items SET archived_at = ? WHERE id = ?', ['2026-11-03 08:00:00', $id]);
+        $this->db->execute('UPDATE items SET deleted_at = ? WHERE id = ?', ['2026-11-03 08:00:00', $id]);
         self::assertSame([$id], $this->service->expiredIds());
 
         $this->expectException(\InvalidArgumentException::class);
         $this->service->delete($id);
+    }
+
+    public function testPurgeKeepsArchivedItemsAndRemovesDeletedOnes(): void
+    {
+        $kept = $this->service->capture('Aufbewahrt')['item']->id;
+        $gone = $this->service->capture('Weg')['item']->id;
+        $this->db->execute('UPDATE items SET archived_at = ? WHERE id = ?', ['2026-10-01 08:00:00', $kept]);
+        $this->service->delete($gone);
+        $this->db->execute('UPDATE items SET deleted_at = ? WHERE id = ?', ['2026-11-03 08:00:00', $gone]);
+
+        $expired = $this->service->expiredIds();
+        self::assertSame([$gone], $expired);
+        foreach ($expired as $id) {
+            $this->service->purge($id);
+        }
+
+        self::assertSame('2026-10-01 08:00:00', $this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$kept]));
+        self::assertNull($this->db->fetchValue('SELECT deleted_at FROM items WHERE id = ?', [$kept]));
+        self::assertNull($this->db->fetchValue('SELECT id FROM items WHERE id = ?', [$gone]));
     }
 
     public function testSearchGroupsNotesTasksAndInbox(): void

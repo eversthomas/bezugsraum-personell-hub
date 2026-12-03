@@ -154,7 +154,7 @@ final class ItemControllerTest extends DbTestCase
         self::assertSame('inbox', $this->db->fetchValue('SELECT type FROM items WHERE id = ?', [$id]));
 
         $this->post("/inbox/$id/loeschen");
-        self::assertNotNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
+        self::assertNotNull($this->db->fetchValue('SELECT deleted_at FROM items WHERE id = ?', [$id]));
         self::assertStringContainsString('Die Inbox ist leer', $this->get('/inbox')->body);
 
         $restored = $this->kernel->handle(new Request(
@@ -165,7 +165,7 @@ final class ItemControllerTest extends DbTestCase
             server: ['HTTPS' => 'on'],
         ));
         self::assertSame(200, $restored->status);
-        self::assertNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
+        self::assertNull($this->db->fetchValue('SELECT deleted_at FROM items WHERE id = ?', [$id]));
 
         $json = $this->kernel->handle(new Request(
             'POST',
@@ -176,7 +176,7 @@ final class ItemControllerTest extends DbTestCase
         ));
         self::assertSame(200, $json->status);
         self::assertSame(['ok' => true], json_decode($json->body, true));
-        self::assertNotNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
+        self::assertNotNull($this->db->fetchValue('SELECT deleted_at FROM items WHERE id = ?', [$id]));
         $this->post('/inbox/999/loeschen');
         self::assertStringContainsString('nicht gefunden', $this->get('/inbox')->body);
     }

@@ -196,7 +196,7 @@ final class PhotoUploadTest extends DbTestCase
         self::assertSame(1, (int) $this->db->fetchValue('SELECT COUNT(*) FROM item_media'));
         self::assertNotSame([], glob($this->uploads . '/*/*') ?: [], 'Rückgängig braucht die Datei');
 
-        $this->db->execute('UPDATE items SET archived_at = ? WHERE id = ?', [gmdate('Y-m-d H:i:s', time() - 90000), $itemId]);
+        $this->db->execute('UPDATE items SET deleted_at = ? WHERE id = ?', [gmdate('Y-m-d H:i:s', time() - 90000), $itemId]);
         $items = $this->kernel->container()->get(\App\Items\ItemService::class);
         $media = $this->kernel->container()->get(\App\Media\MediaService::class);
         foreach ($items->expiredIds() as $id) {

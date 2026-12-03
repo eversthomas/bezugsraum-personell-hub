@@ -158,7 +158,7 @@ final class ItemService
     {
         $before = gmdate('Y-m-d H:i:s', ($this->clock)() - self::PURGE_AFTER_SECONDS);
 
-        return $this->items->idsArchivedBefore($before);
+        return $this->items->idsDeletedBefore($before);
     }
 
     public function purge(int $id): void
