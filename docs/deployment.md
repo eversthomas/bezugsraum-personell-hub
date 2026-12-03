@@ -7,7 +7,8 @@ Voraussetzungen und Prüfliste gelten für beide Wege. Die Einrichtung im Browse
 ## Voraussetzungen
 
 - PHP 8.3 oder neuer mit `pdo_mysql`, `sodium`, `mbstring`, `curl`, `gd`, `intl`, `openssl`. Dazu `gmp` oder `bcmath` für die Push-Verschlüsselung. Älter als 8.3 stoppt die Systemprüfung.
-- MariaDB, eine leere Datenbank auf demselben Server. Der Installer nimmt `localhost`, `127.0.0.1` und `::1`, jeweils auch mit Port, und Unix-Socket-Pfade. Ein anderer Host nur, wenn vorher die leere Datei `storage/allow-remote-db` liegt. Der Abschluss löscht sie.
+- MariaDB oder MySQL, eine leere Datenbank auf demselben Server. Der Installer nimmt `localhost`, `127.0.0.1` und `::1`, jeweils auch mit Port, und Unix-Socket-Pfade. Ein anderer Host nur, wenn vorher die leere Datei `storage/allow-remote-db` liegt. Der Abschluss löscht sie.
+- Lokal läuft MySQL. Die CI prüft gegen MariaDB 10.11. Auf All-Inkl die angezeigte Datenbankversion beim Subdomain-Test notieren. Der Dialekt bleibt bei dem, was beide können. `web-token/jwt-unsecured` liegt nur als mitgeliefertes Paket der JWT-Bibliothek im Baum. Signiert wird VAPID mit ES256. Ungesicherte Tokens werden nicht geprüft.
 - Subdomain mit HTTPS. Das SSL-Zertifikat der Subdomain muss beim Hoster aktiv sein, sonst bleibt die Systemprüfung rot. Das Domainziel darf der entpackte Ordner `personal-hub/` oder `personal-hub/public` sein. Der Name der Subdomain ist nicht erratbar.
 - Cronjob, der minütlich eine HTTPS-Adresse aufrufen kann, mit HTTP-Benutzer und HTTP-Passwort. Die Zugangsdaten entstehen nach der Anmeldung unter „Sicherheit“, nicht während der Einrichtung. Ohne diesen Cron starten nur angemeldete Seitenaufrufe die Aufträge, frühestens alle fünf Minuten.
 - `storage/` für PHP beschreibbar, insbesondere `storage/logs`, `storage/cache`, `storage/sessions`, `storage/uploads`.

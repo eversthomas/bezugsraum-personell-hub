@@ -19,6 +19,7 @@ body.auth {
 
 .page {
     max-width: 60rem;
+    min-width: 0;
     margin: 0 auto;
     padding: var(--space-5) var(--space-4);
 }
@@ -164,7 +165,7 @@ body.auth {
 
 .source__title {
     display: flex;
-    flex: 1 1 14rem;
+    flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
 }
@@ -240,6 +241,10 @@ body.auth {
     gap: var(--space-4);
 }
 
+.board > * {
+    min-width: 0;
+}
+
 .board h2 {
     margin-top: 0;
     font-size: 1.125rem;
@@ -251,10 +256,22 @@ body.auth {
     list-style: none;
 }
 
+.home-day {
+    margin: var(--space-3) 0 var(--space-1);
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.home-day:first-child {
+    margin-top: 0;
+}
+
 .home-row {
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    min-width: 0;
     min-height: 44px;
     padding: var(--space-2) 0 var(--space-2) var(--space-3);
     font-size: 0.875rem;
@@ -268,7 +285,6 @@ body.auth {
 
 .home-row__when {
     flex: none;
-    min-width: 5.5rem;
     font-weight: 600;
 }
 
@@ -703,7 +719,7 @@ body.detail-open {
 
 .cal__col .ev--long .ev__title {
     white-space: normal;
-    text-overflow: clip;
+    overflow-wrap: anywhere;
 }
 
 .ev:hover {
@@ -784,12 +800,14 @@ body.detail-open {
 }
 
 .ev--agenda .ev__title {
-    flex: 1 1 8rem;
+    flex: 1 1 auto;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .ev--agenda .ev__source {
-    flex: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 0.8125rem;
     color: var(--ink2);
 }
@@ -1159,7 +1177,9 @@ body.nav-locked {
 
 .inbox-item h2 {
     margin: 0;
+    min-width: 0;
     font-size: 1.125rem;
+    overflow-wrap: anywhere;
 }
 
 .inbox-item header p {
@@ -1168,7 +1188,9 @@ body.nav-locked {
 
 .inbox-item__body {
     margin: 0;
+    min-width: 0;
     color: var(--ink2);
+    overflow-wrap: anywhere;
 }
 
 .choice,
@@ -1269,6 +1291,7 @@ a.chip.is-active {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-3);
+    min-width: 0;
     padding: var(--space-2) var(--space-3);
     border-top: 1px solid var(--line2);
 }
@@ -1307,8 +1330,10 @@ a.chip.is-active {
 }
 
 .task__title {
-    flex: 1 1 12rem;
+    flex: 1 1 auto;
+    min-width: 0;
     color: var(--ink);
+    overflow-wrap: anywhere;
     text-decoration: none;
 }
 

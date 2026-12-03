@@ -18,7 +18,7 @@ final class RecoveryCodeRepository
     /** @param list<string> $hashes */
     public function replace(array $hashes, string $now): void
     {
-        $this->db->transaction(function () use ($hashes, $now): void {
+        $work = function () use ($hashes, $now): void {
             $this->db->execute('DELETE FROM recovery_codes');
             foreach ($hashes as $hash) {
                 $this->db->execute(
@@ -26,7 +26,18 @@ final class RecoveryCodeRepository
                     [$hash, $now],
                 );
             }
-        });
+        };
+        if ($this->db->inTransaction()) {
+            $work();
+
+            return;
+        }
+        $this->db->transaction($work);
+    }
+
+    public function issued(): bool
+    {
+        return (int) $this->db->fetchValue('SELECT COUNT(*) FROM recovery_codes') > 0;
     }
 
     public function remaining(): int

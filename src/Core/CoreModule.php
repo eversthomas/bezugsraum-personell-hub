@@ -53,6 +53,18 @@ final class CoreModule implements ModuleInterface
         $router->post('/aktualisieren', function (Request $request, array $params) use ($container): Response {
             return $container->get(UpdateController::class)->apply($request, $params);
         });
+        $contexts = static fn (): ContextController => new ContextController(
+            new ContextService($container->get(ContextRepository::class)),
+            $container->get(View::class),
+            $container->get(Csrf::class),
+            $container->get(Session::class),
+        );
+        $router->get('/einstellungen/kontexte', fn (Request $request, array $params) => $contexts()->index($request, $params));
+        $router->post('/einstellungen/kontexte', fn (Request $request, array $params) => $contexts()->create($request, $params));
+        $router->post('/einstellungen/kontexte/{key}/hoch', fn (Request $request, array $params) => $contexts()->up($request, $params));
+        $router->post('/einstellungen/kontexte/{key}/runter', fn (Request $request, array $params) => $contexts()->down($request, $params));
+        $router->post('/einstellungen/kontexte/{key}/entfernen', fn (Request $request, array $params) => $contexts()->delete($request, $params));
+        $router->post('/einstellungen/kontexte/{key}', fn (Request $request, array $params) => $contexts()->update($request, $params));
     }
 
     public function cronJobs(): array

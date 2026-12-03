@@ -3,28 +3,48 @@
 /** @var array{today: list<array{title: string, location: string, allDay: bool, when: string, source: string, class: string}>, upcoming: list<array{title: string, location: string, allDay: bool, when: string, source: string, class: string}>, inbox: list<array{id: int, title: string, when: string}>, inboxCount: int, tasks: array{overdue: int, today: int, items: list<array{id: int, title: string, due: ?string, context: ?string, recurring: bool}>}} $home */
 /** @var list<\App\Links\QuickLink> $linkRows */
 /** @var array<string, string> $linkColors */
-/** @var int $recoveryLeft */
+/** @var bool $recoveryHint */
 
-$eventList = static function (array $events, string $empty): void {
+$eventRow = static function (array $event): void {
+    $place = $event['location'] !== '' ? ' · ' . $event['location'] : '';
+    echo '<li class="home-row ' . e($event['class']) . '">';
+    echo '<span class="home-row__text">';
+    echo '<span class="home-row__title clamp-2">' . e($event['time'] . ' · ' . $event['title']) . '</span>';
+    echo '<span class="home-row__meta muted">' . e($event['source'] . $place) . '</span>';
+    echo '</span></li>';
+};
+$eventList = static function (array $events, string $empty, bool $grouped) use ($eventRow): void {
     if ($events === []) {
         echo '<p class="muted">' . e($empty) . '</p>';
 
         return;
     }
-    echo '<ul class="home-list">';
+    echo '<div class="home-days">';
+    $lastDay = null;
+    $open = false;
     foreach ($events as $event) {
-        $place = $event['location'] !== '' ? ' · ' . $event['location'] : '';
-        echo '<li class="home-row ' . e($event['class']) . '">';
-        echo '<span class="home-row__when tnum">' . e($event['when']) . '</span>';
-        echo '<span class="home-row__text"><span class="home-row__title">' . e($event['title']) . '</span>';
-        echo '<span class="home-row__meta muted">' . e($event['source'] . $place) . '</span></span>';
-        echo '</li>';
+        $day = $grouped ? (string) ($event['day'] ?? '') : '';
+        if ($day !== '' && $day !== $lastDay) {
+            if ($open) {
+                echo '</ul>';
+            }
+            echo '<p class="home-day">' . e($day) . '</p><ul class="home-list">';
+            $lastDay = $day;
+            $open = true;
+        } elseif (!$open) {
+            echo '<ul class="home-list">';
+            $open = true;
+        }
+        $eventRow($event);
     }
-    echo '</ul>';
+    if ($open) {
+        echo '</ul>';
+    }
+    echo '</div>';
 };
 ?>
 <main class="leitstand" data-home>
-    <?php if ($recoveryLeft < 3) : ?>
+    <?php if (!empty($recoveryHint)) : ?>
     <p class="notice notice--warn">Weniger als drei Wiederherstellungscodes übrig. <a href="/einstellungen/sicherheit">Neue Codes erzeugen</a></p>
     <?php endif; ?>
     <section class="quick" aria-label="Schnell erfassen">
@@ -39,12 +59,12 @@ $eventList = static function (array $events, string $empty): void {
     <div class="board">
         <section class="card board__wide" aria-labelledby="home-today">
             <h2 id="home-today">Heute</h2>
-            <div data-home-today><?php $eventList($home['today'], 'Heute keine Termine.'); ?></div>
+            <div data-home-today><?php $eventList($home['today'], 'Heute keine Termine.', false); ?></div>
         </section>
 
         <section class="card" aria-labelledby="home-next">
             <h2 id="home-next">Nächste Termine</h2>
-            <div data-home-next><?php $eventList($home['upcoming'], 'Keine weiteren Termine in den nächsten 7 Tagen.'); ?></div>
+            <div data-home-next><?php $eventList($home['upcoming'], 'Keine weiteren Termine in den nächsten 7 Tagen.', true); ?></div>
         </section>
 
         <section class="card" aria-labelledby="home-inbox">
@@ -56,7 +76,7 @@ $eventList = static function (array $events, string $empty): void {
                     <ul class="home-list">
                         <?php foreach ($home['inbox'] as $item) : ?>
                             <li class="home-row">
-                                <span class="home-row__text"><span class="home-row__title"><?= e($item['title']) ?></span>
+                                <span class="home-row__text"><span class="home-row__title clamp-2"><?= e($item['title']) ?></span>
                                 <span class="home-row__meta muted tnum"><?= e($item['when']) ?></span></span>
                             </li>
                         <?php endforeach; ?>
@@ -76,7 +96,7 @@ $eventList = static function (array $events, string $empty): void {
                         <?php foreach ($home['tasks']['items'] as $task) : ?>
                             <li class="task">
                                 <button type="button" class="task__check" data-task-id="<?= (int) $task['id'] ?>" aria-label="<?= e('Erledigt: ' . $task['title']) ?>"></button>
-                                <a class="task__title" href="/aufgaben/<?= (int) $task['id'] ?>"><?= e($task['title']) ?></a>
+                                <a class="task__title clamp-2" href="/aufgaben/<?= (int) $task['id'] ?>"><?= e($task['title']) ?></a>
                             </li>
                         <?php endforeach; ?>
                     </ul>

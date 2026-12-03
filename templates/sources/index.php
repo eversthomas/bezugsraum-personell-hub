@@ -90,7 +90,7 @@ $intervals = [15 => 'alle 15 Minuten', 30 => 'alle 30 Minuten', 60 => 'stündlic
                 <span class="source__dot" aria-hidden="true"></span>
                 <div class="source__title">
                     <strong><?= e($row['name']) ?></strong>
-                    <span class="muted small"><?= e($row['context']) ?> · <?= e($row['hint']) ?></span>
+                    <span class="muted small"><?= e($row['contextLabel']) ?> · <?= e($row['hint']) ?></span>
                 </div>
                 <span class="badge <?= e($badgeClass) ?>"><?= e($badgeText) ?></span>
                 <div class="source__actions">
@@ -126,6 +126,38 @@ $intervals = [15 => 'alle 15 Minuten', 30 => 'alle 30 Minuten', 60 => 'stündlic
                 </select>
                 <button class="btn btn--small btn--ghost" type="submit">Speichern</button>
             </form>
+            <details class="source__more">
+                <summary class="small">Name, Farbe, Kontext</summary>
+                <form method="post" action="/einstellungen/quellen/<?= e($row['id']) ?>" class="source-form">
+                    <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+                    <div class="field">
+                        <label for="name-<?= e($row['id']) ?>">Bezeichnung</label>
+                        <input class="input" id="name-<?= e($row['id']) ?>" name="name" type="text" maxlength="120" value="<?= e($row['name']) ?>" required>
+                    </div>
+                    <div class="field">
+                        <label for="context-<?= e($row['id']) ?>">Kontext</label>
+                        <select class="input" id="context-<?= e($row['id']) ?>" name="context">
+                            <?php foreach ($contexts as $context) : ?>
+                            <option value="<?= e($context['key']) ?>"<?= $context['key'] === $row['context'] ? ' selected' : '' ?>><?= e($context['label']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <fieldset class="field swatches">
+                        <legend>Farbe</legend>
+                        <div class="swatches__row">
+                            <?php foreach ($palette as $key => $color) : ?>
+                            <label class="swatch src-<?= e($key) ?>">
+                                <input type="radio" name="color" value="<?= e($key) ?>"<?= $key === $row['colorKey'] ? ' checked' : '' ?>>
+                                <span class="swatch__chip"></span>
+                                <span class="visually-hidden"><?= e($color['label']) ?></span>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </fieldset>
+                    <input type="hidden" name="interval" value="<?= e($row['interval']) ?>">
+                    <button class="btn btn--small" type="submit">Speichern</button>
+                </form>
+            </details>
             <details class="source__more">
                 <summary class="small">Link ersetzen</summary>
                 <form method="post" action="/einstellungen/quellen/<?= e($row['id']) ?>/link" class="source__replace">

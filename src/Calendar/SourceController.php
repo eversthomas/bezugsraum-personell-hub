@@ -30,14 +30,26 @@ final class SourceController
         $flash = $this->session->get('flash');
         $this->session->remove('flash');
 
+        $labels = [];
+        foreach ($this->sources->contexts() as $context) {
+            $labels[$context['key']] = $context['label'];
+        }
         $rows = [];
         foreach ($this->service->sources() as $source) {
+            $colorKey = 'blue';
+            foreach (Palette::COLORS as $key => $color) {
+                if (strcasecmp($color['hex'], $source->color) === 0) {
+                    $colorKey = $key;
+                }
+            }
             $rows[] = [
                 'id' => $source->id,
                 'name' => $source->name,
                 'context' => $source->context,
+                'contextLabel' => $labels[$source->context] ?? $source->context,
                 'class' => Palette::classFor($source->color),
                 'color' => $source->color,
+                'colorKey' => $colorKey,
                 'hint' => $source->urlHint,
                 'interval' => $source->intervalMin,
                 'active' => $source->active,

@@ -92,7 +92,9 @@ if (monthHost && todayHost) {
             }
             const time = document.createElement('span');
             time.className = 'tnum';
-            time.textContent = event.allDay ? 'ganztägig' : formatTime(startMs);
+            const startLabel = event.allDay ? 'ganztägig' : formatTime(startMs);
+            const endLabel = event.allDay ? '' : formatTime(endMs);
+            time.textContent = event.allDay || startLabel === endLabel ? startLabel : `${startLabel}–${endLabel}`;
             const dot = document.createElement('span');
             dot.className = 'context__dot';
             dot.setAttribute('aria-hidden', 'true');

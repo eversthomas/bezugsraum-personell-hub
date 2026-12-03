@@ -49,6 +49,7 @@ final class Module implements ModuleInterface
             null,
             $c->get(RecoveryCodeService::class),
             $c->get(Logger::class),
+            $c->get(Db::class),
         ));
         $container->set(AuthenticatorInterface::class, fn (Container $c): AuthenticatorInterface => $c->get(AuthService::class));
         $container->set(SettingsRepository::class, fn (Container $c): SettingsRepository => new SettingsRepository($c->get(Db::class)));

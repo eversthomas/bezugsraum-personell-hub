@@ -29,6 +29,11 @@ final class RecoveryCodeService
         return $this->codes->remaining();
     }
 
+    public function issued(): bool
+    {
+        return $this->codes->issued();
+    }
+
     public function hash(string $canonical): string
     {
         return $this->crypto->hmac(self::PURPOSE, $canonical);

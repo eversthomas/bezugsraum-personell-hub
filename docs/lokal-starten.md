@@ -1,16 +1,16 @@
 # Lokal starten
 
-Die Anwendung läuft mit dem eingebauten PHP-Webserver und der lokalen MariaDB. `config/config.php` zeigt auf die Datenbank `personal_hub`. Die Testdatenbank `personal_hub_test` ist nur für `composer test`.
+Die Anwendung läuft mit dem eingebauten PHP-Webserver und dem lokalen MySQL. `config/config.php` zeigt auf die Datenbank `personal_hub`. Die Testdatenbank `personal_hub_test` ist nur für `composer test`. Die CI nutzt MariaDB 10.11.
 
 ## Dienste
 
-MariaDB muss auf `127.0.0.1:3306` lauschen. Prüfen:
+MySQL muss auf `127.0.0.1:3306` lauschen. Prüfen:
 
 ```bash
 mysqladmin --protocol=TCP -h 127.0.0.1 -P 3306 ping
 ```
 
-Die Antwort `mysqld is alive` reicht. Starten, falls der Dienst steht, zum Beispiel mit `brew services start mariadb`.
+Die Antwort `mysqld is alive` reicht. Starten, falls der Dienst steht, zum Beispiel mit `brew services start mysql`.
 
 ## Starten
 

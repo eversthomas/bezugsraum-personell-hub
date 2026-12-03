@@ -284,4 +284,20 @@ final class CalendarServiceTest extends DbTestCase
         self::assertNotContains('Pausiert', array_column($dash['today'], 'title'));
         self::assertStringNotContainsString('SECRET123', (string) json_encode($dash));
     }
+
+    public function testAPointInTimeShowsOneClock(): void
+    {
+        $service = $this->service([]);
+        $id = $service->addSource('Dienst', 'dienstlich', '#2563EB', self::URL);
+        $this->db->execute(
+            'INSERT INTO calendar_events (source_id, uid_hash, starts_at, ends_at, all_day, title, location, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [$id, sha1('punkt'), '2026-11-07 12:00:00', '2026-11-07 12:00:00', 0, 'Punkt', '', '2026-11-06 00:00:00'],
+        );
+
+        $dash = $service->dashboard(new \DateTimeImmutable('2026-11-06 17:00:00', new \DateTimeZone('UTC')));
+
+        self::assertSame('13:00', $dash['upcoming'][0]['time']);
+        self::assertSame('Samstag, 7. November', $dash['upcoming'][0]['day']);
+        self::assertSame('Samstag, 7. November, 13:00', $dash['upcoming'][0]['when']);
+    }
 }

@@ -12,11 +12,23 @@
 }
 
 .card {
+    min-width: 0;
+    max-width: 100%;
     background: var(--surface);
     border: 1px solid light-dark(transparent, var(--line));
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     padding: var(--space-5);
+    overflow-wrap: anywhere;
+}
+
+.clamp-2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

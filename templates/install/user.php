@@ -11,6 +11,7 @@
     <h1>Einrichten</h1>
     <p class="lead">Benutzer und Authenticator-App. Der Zugang entsteht erst nach einem gültigen Code. Der Name in der App ist nur eine Bezeichnung.</p>
     <p class="muted">Eine Konfigurationsdatei gibt es noch nicht.</p>
+    <p class="muted">Zum Beispiel Google Authenticator, Microsoft Authenticator, 2FAS oder Bitwarden. Synchronisierung oder Sicherung in der App einschalten.</p>
     <?php if ($errors !== []) : ?>
     <ul class="alert" role="alert">
         <?php foreach ($errors as $error) : ?>
@@ -48,9 +49,10 @@
             <input class="input input--code" id="totp-code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" required>
         </div>
         <label class="check">
-            <input type="checkbox" name="codes_saved" value="1" required>
+            <input type="checkbox" name="codes_saved" value="1">
             Ich habe die Codes gesichert
         </label>
-        <button class="btn btn--block" type="submit">Einrichtung abschließen</button>
+        <button class="btn btn--block" type="submit" name="codes_action" value="save">Codes sichern und abschließen</button>
+        <button class="btn btn--block btn--quiet" type="submit" name="codes_action" value="skip">Überspringen – im Notfall nutze ich den Datei-Reset</button>
     </form>
 </main>

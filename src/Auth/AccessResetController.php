@@ -112,7 +112,8 @@ final class AccessResetController
         } elseif ($password !== $request->input('confirm')) {
             $errors[] = 'Die beiden Passwörter stimmen nicht überein.';
         }
-        if ($request->input('codes_saved') !== '1') {
+        $skipCodes = $request->input('codes_action') === 'skip';
+        if (!$skipCodes && $request->input('codes_saved') !== '1') {
             $errors[] = 'Bitte bestätigen, dass die Codes gesichert sind.';
         }
         if ($errors !== []) {
@@ -127,13 +128,19 @@ final class AccessResetController
         }
 
         $mtime = $this->reset->markerMtime();
-        $codes = $this->plaintext();
+        $codes = $skipCodes ? [] : $this->plaintext();
         $this->auth->noteSuccess($gate[0], $gate[1]);
-        $this->auth->applyReset(password_hash($password, PASSWORD_DEFAULT), $this->crypto->encrypt($secret), $codes);
+        try {
+            $this->auth->applyReset(password_hash($password, PASSWORD_DEFAULT), $this->crypto->encrypt($secret), $codes);
+        } catch (\Throwable) {
+            return $this->form($request, ['Der Zugang konnte nicht gespeichert werden. Es wurde nichts geändert.'], 409);
+        }
         $kept = $mtime !== null && $this->reset->clear($mtime);
         $this->forget();
-        $this->session->set('recovery_pending', $codes);
-        $this->session->set('recovery_saved', 1);
+        if ($codes !== []) {
+            $this->session->set('recovery_pending', $codes);
+            $this->session->set('recovery_saved', 1);
+        }
         $this->session->set('reset_kept_files', $kept ? 1 : 0);
 
         return Response::redirect('/einstellungen/sicherheit');

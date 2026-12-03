@@ -49,6 +49,10 @@
             </label>
             <div class="actions"><button class="btn" type="submit">Codes übernehmen</button></div>
         </form>
+        <form method="post" action="/einstellungen/sicherheit/codes/schliessen">
+            <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+            <button class="btn btn--quiet" type="submit">Überspringen – im Notfall nutze ich den Datei-Reset</button>
+        </form>
             <?php endif; ?>
         <?php else : ?>
         <form method="post" action="/einstellungen/sicherheit/codes">
@@ -57,7 +61,7 @@
                 <label for="codes-password">Passwort</label>
                 <input class="input" id="codes-password" name="password" type="password" autocomplete="current-password" required>
             </div>
-            <div class="actions"><button class="btn" type="submit">Neue Codes erzeugen</button></div>
+            <div class="actions"><button class="btn" type="submit">Codes erzeugen</button></div>
         </form>
         <?php endif; ?>
     </section>
@@ -66,6 +70,7 @@
     <h2>Authenticator neu einrichten</h2>
     <section class="card">
         <p>Der bisherige Authenticator gilt, bis dieser Code stimmt.</p>
+        <p class="muted">Zum Beispiel Google Authenticator, Microsoft Authenticator, 2FAS oder Bitwarden. Synchronisierung oder Sicherung in der App einschalten.</p>
         <?php if ($totpQr !== null) : ?>
         <img class="qr" src="<?= e($totpQr) ?>" alt="QR-Code für den zweiten Faktor" width="220" height="220">
         <?php endif; ?>

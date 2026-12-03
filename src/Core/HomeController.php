@@ -39,7 +39,7 @@ final class HomeController
             'home' => $this->payload(),
             'linkRows' => $this->links->all(),
             'linkColors' => $this->links->contextColors(),
-            'recoveryLeft' => $this->recovery->remaining(),
+            'recoveryHint' => $this->recovery->issued() && $this->recovery->remaining() < 3,
         ]);
 
         return Response::html($html);

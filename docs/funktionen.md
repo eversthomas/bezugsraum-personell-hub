@@ -86,15 +86,15 @@ Einstellungen unter „Planung“: Arbeitstage, Beginn, Ende, Puffer, Standardti
 
 Anmeldung in zwei Schritten: Passwort, dann Code aus der Authenticator-App. Dasselbe Feld nimmt auch einen Wiederherstellungscode (zwei Vierergruppen). Jeder Code gilt einmal. Nach fünf Fehlversuchen sperrt die Anmeldung für 15 Minuten, auch bei falschem Zurücksetzen. „Gerät merken“ gilt 30 Tage.
 
-Unter „Sicherheit“: Passwort ändern (mindestens 12 Zeichen), gemerkte Geräte einzeln oder alle entfernen, letzter Lauf der Hintergrundaufgaben, Cron-Zugang neu erzeugen, neue Wiederherstellungscodes. Die neuen Cron-Angaben erscheinen einmal. Neue Codes ersetzen die alten erst nach der Bestätigung „Ich habe die Codes gesichert“. Darstellung Hell, Dunkel oder Auto sitzt unten in der Seitenleiste und gilt für dieses Gerät. Abmelden beendet die Sitzung.
+Unter „Sicherheit“: Passwort ändern (mindestens 12 Zeichen), gemerkte Geräte einzeln oder alle entfernen, letzter Lauf der Hintergrundaufgaben, Cron-Zugang neu erzeugen, Wiederherstellungscodes. Die neuen Cron-Angaben erscheinen einmal. „Codes erzeugen“ zeigt zehn Codes. Sie ersetzen die alten erst nach „Ich habe die Codes gesichert“. „Überspringen – im Notfall nutze ich den Datei-Reset“ speichert keine Codes. Darstellung Hell, Dunkel oder Auto sitzt unten in der Seitenleiste und gilt für dieses Gerät. Abmelden beendet die Sitzung.
 
-Sind weniger als drei Codes übrig, weist der Leitstand darauf hin. Ein verbrauchter Wiederherstellungscode führt nach der Anmeldung zur Sicherheit und bietet an, den Authenticator neu einzurichten. Der bisherige gilt, bis der neue bestätigt ist.
+Der Leitstand weist auf wenige Codes nur hin, wenn überhaupt welche erzeugt wurden und weniger als drei übrig sind. Ein verbrauchter Wiederherstellungscode führt nach der Anmeldung zur Sicherheit und bietet an, den Authenticator neu einzurichten. Der bisherige gilt, bis der neue bestätigt ist. Genannt werden Google Authenticator, Microsoft Authenticator, 2FAS und Bitwarden, mit dem Tipp, Synchronisierung oder Sicherung einzuschalten.
 
 Die Seitenleiste gibt es ab etwa 900 px, einklappbar. Darunter dasselbe Menü als Off-Canvas.
 
 ## Installation und Update
 
-Solange keine Konfiguration existiert, führt der erste Aufruf durch den Browser: Systemprüfung, Datenbank auf diesem Server, Benutzer mit Passwort, TOTP und zehn Wiederherstellungscodes auf einer Seite. Der Benutzer entsteht erst nach einem gültigen Code und der Bestätigung, dass die Codes gesichert sind. Danach ist der Installer nicht mehr erreichbar. Den Minuten-Cron legt man nach der Anmeldung unter „Sicherheit“ an.
+Solange keine Konfiguration existiert, führt der erste Aufruf durch den Browser: Systemprüfung, Datenbank auf diesem Server, Benutzer mit Passwort und TOTP. Wiederherstellungscodes sind auf dieser Seite freiwillig. Der Benutzer entsteht erst nach einem gültigen Code. Danach ist der Installer nicht mehr erreichbar. Den Minuten-Cron legt man nach der Anmeldung unter „Sicherheit“ an.
 
 Stehen nach einem Update Datenbankänderungen aus, sehen angemeldete Personen nur „Datenbank aktualisieren“. Der Cron arbeitet in der Zeit nicht. Abgemeldete Besucher sehen davon nichts.
 

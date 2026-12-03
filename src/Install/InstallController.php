@@ -206,7 +206,8 @@ final class InstallController
         $username = trim($request->input('username'));
         $password = $request->input('password');
         $errors = $this->accountErrors($username, $password);
-        if ($request->input('codes_saved') !== '1') {
+        $skipCodes = $request->input('codes_action') === 'skip';
+        if (!$skipCodes && $request->input('codes_saved') !== '1') {
             $errors[] = 'Bitte bestätigen, dass die Codes gesichert sind.';
         }
         if ($errors !== []) {
@@ -216,7 +217,7 @@ final class InstallController
         if ($this->totp->verify($secret, $request->input('code'), time()) === null) {
             return $this->accountForm($request, ['Der Code stimmt nicht.'], 401);
         }
-        $codes = $this->recoveryCodes();
+        $codes = $skipCodes ? [] : $this->recoveryCodes();
         try {
             $this->finisher->finish($database, $username, password_hash($password, PASSWORD_DEFAULT), $secret, $codes);
         } catch (InstallException) {

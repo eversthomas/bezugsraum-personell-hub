@@ -259,4 +259,26 @@ final class SourceControllerTest extends DbTestCase
         self::assertSame([], $data['events']);
         self::assertFalse($data['sources'][0]['active']);
     }
+
+    public function testNameColorAndContextCanBeEdited(): void
+    {
+        $this->login();
+        $this->transport->push($this->ics());
+        $this->call('POST', '/einstellungen/quellen', ['name' => 'A', 'context' => 'privat', 'color' => 'green', 'url' => self::URL]);
+        $id = (int) $this->db->fetchValue('SELECT id FROM calendar_sources');
+
+        $saved = $this->call('POST', "/einstellungen/quellen/$id", [
+            'name' => 'Arbeit neu',
+            'context' => 'dienstlich',
+            'color' => 'blue',
+            'interval' => '30',
+        ]);
+
+        self::assertSame(303, $saved->status);
+        $row = $this->db->fetchOne('SELECT name, context, color, interval_min FROM calendar_sources WHERE id = ?', [$id]);
+        self::assertSame(['Arbeit neu', 'dienstlich', '#2563EB', 30], [$row['name'], $row['context'], $row['color'], (int) $row['interval_min']]);
+        $page = $this->call('GET', '/einstellungen/quellen');
+        self::assertStringContainsString('Arbeit neu', $page->body);
+        self::assertStringContainsString('Arbeit', $page->body);
+    }
 }

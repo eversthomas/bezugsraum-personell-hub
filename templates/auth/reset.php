@@ -7,7 +7,8 @@
 ?>
 <main class="auth-card card">
     <h1>Zugang zurücksetzen</h1>
-    <p class="lead">Neues Passwort, neuer Authenticator, neue Wiederherstellungscodes. Gespeichert wird erst am Ende.</p>
+    <p class="lead">Neues Passwort, neuer Authenticator, auf Wunsch neue Wiederherstellungscodes. Gespeichert wird erst am Ende.</p>
+    <p class="muted">Zum Beispiel Google Authenticator, Microsoft Authenticator, 2FAS oder Bitwarden. Synchronisierung oder Sicherung in der App einschalten.</p>
     <?php if ($errors !== []) : ?>
     <ul class="alert" role="alert">
         <?php foreach ($errors as $error) : ?>
@@ -47,6 +48,7 @@
             <input type="checkbox" name="codes_saved" value="1">
             Ich habe die Codes gesichert
         </label>
-        <button class="btn btn--block" type="submit">Zugang speichern</button>
+        <button class="btn btn--block" type="submit" name="codes_action" value="save">Codes sichern und Zugang speichern</button>
+        <button class="btn btn--block btn--quiet" type="submit" name="codes_action" value="skip">Überspringen – im Notfall nutze ich den Datei-Reset</button>
     </form>
 </main>

@@ -109,6 +109,11 @@ final class Db
         return (int) $this->pdo->lastInsertId();
     }
 
+    public function inTransaction(): bool
+    {
+        return $this->pdo->inTransaction();
+    }
+
     /**
      * @template T
      * @param callable(): T $work

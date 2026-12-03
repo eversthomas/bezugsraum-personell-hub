@@ -1,8 +1,14 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0]
+
+Noch nicht veröffentlicht. Kein Git-Tag.
 
 ### Added
+
+- Wiederherstellung ohne E-Mail: zehn einmalige Codes, optional bei der Einrichtung, unter Sicherheit und beim Zurücksetzen. Der Datei-Reset verlangt einen Code aus `storage/reset-code.txt`. Passwort, Authenticator und Codes werden in einer Transaktion gespeichert.
+- Kalenderquellen: Name, Farbe und Kontext lassen sich nachträglich ändern. Kontexte haben eine eigene Einstellungsseite. Der Schlüssel bleibt, gelöscht wird nur, was unbenutzt ist.
+- Checkliste für den Subdomain-Test in `docs/test-subdomain.md`.
 
 - Installation ohne Einrichtungscode. Der Dokumentenstamm darf der Projektordner oder `public/` sein. PHP 8.3 und neuer ist in der Systemprüfung grün. Fehlende `.htaccess`-Dateien stoppen sie, weil manche FTP-Programme versteckte Dateien auslassen. Die CI prüft zusätzlich PHP 8.4.
 - Datenbank-Host nur lokal (`localhost`, `127.0.0.1`, `::1`, auch mit Port, oder ein Unix-Socket), außer die leere Datei `storage/allow-remote-db` liegt. Der Abschluss löscht sie.
@@ -37,6 +43,10 @@
 - AP 7: Push-Erinnerungen (Web Push mit VAPID): Geräte pro Gerät aktivieren, Testnachricht, Erinnerung für fällige Aufgaben (8:00 Uhr Berlin, genau einmal), optionaler Hinweis vor Terminen je Kalenderquelle, Cronjob. Eigener kleiner PSR-7/18-Client auf cURL, Push-Endpunkte nur von bekannten Diensten.
 - Sicherheit: Seite mit gemerkten Geräten (einzeln oder alle entfernen) und Passwortänderung; `docs/deployment.md`.
 - AP 8: Zeit reservieren (SlotFinder über alle Kalender, Arbeitszeiten und Puffer, Zielkalender je Kontext, Links für Outlook im Web und Google Kalender, `.ics`-Rückfallweg, gestrichelte Vormerkung im Leitstand, automatische Bestätigung nach dem Abruf).
+
+### Changed
+
+- Nächste Termine stehen nach Tagen gruppiert. Gleiche Start- und Endzeit zeigen eine Uhrzeit. Lange Wörter bleiben in der Karte. Vorschautexte enden nach zwei Zeilen mit Auslassung.
 
 ### Fixed
 

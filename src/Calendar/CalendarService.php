@@ -189,7 +189,7 @@ final class CalendarService
     /**
      * Heute und die Termine der folgenden Tage für den Leitstand. Enthält keine Adressen.
      *
-     * @return array{today: list<array{title: string, location: string, allDay: bool, when: string, source: string, class: string}>, upcoming: list<array{title: string, location: string, allDay: bool, when: string, source: string, class: string}>}
+     * @return array{today: list<array{title: string, location: string, allDay: bool, when: string, day: string, time: string, source: string, class: string}>, upcoming: list<array{title: string, location: string, allDay: bool, when: string, day: string, time: string, source: string, class: string}>}
      */
     public function dashboard(\DateTimeImmutable $now): array
     {
@@ -302,29 +302,31 @@ final class CalendarService
 
     /**
      * @param array{source_id: int, starts_at: string, ends_at: string, all_day: bool, title: string, location: string} $row
-     * @return array{title: string, location: string, allDay: bool, when: string, source: string, class: string, all_day: bool, starts_at: string}
+     * @return array{title: string, location: string, allDay: bool, when: string, day: string, time: string, source: string, class: string, all_day: bool, starts_at: string}
      */
     private function entry(array $row, Source $source, bool $withDay): array
     {
         $zone = new \DateTimeZone(Time::DISPLAY_ZONE);
         if ($row['all_day']) {
             $start = new \DateTimeImmutable(substr($row['starts_at'], 0, 10) . ' 00:00:00', $zone);
-            $when = 'ganztägig';
+            $time = 'ganztägig';
         } else {
             $start = (new \DateTimeImmutable($row['starts_at'], new \DateTimeZone('UTC')))->setTimezone($zone);
             $end = (new \DateTimeImmutable($row['ends_at'], new \DateTimeZone('UTC')))->setTimezone($zone);
-            $when = $start->format('H:i') . '–' . $end->format('H:i');
+            $time = $start->format('H:i') === $end->format('H:i')
+                ? $start->format('H:i')
+                : $start->format('H:i') . '–' . $end->format('H:i');
         }
-        if ($withDay) {
-            $day = self::WEEKDAYS[(int) $start->format('w')] . ', ' . $start->format('j.') . ' ' . self::MONTHS[(int) $start->format('n')];
-            $when = $day . ', ' . $when;
-        }
+        $day = self::WEEKDAYS[(int) $start->format('w')] . ', ' . $start->format('j. ') . self::MONTHS[(int) $start->format('n')];
+        $when = $withDay ? $day . ', ' . $time : $time;
 
         return [
             'title' => $row['title'],
             'location' => $row['location'],
             'allDay' => $row['all_day'],
             'when' => $when,
+            'day' => $withDay ? $day : '',
+            'time' => $time,
             'source' => $source->name,
             'class' => Palette::classFor($source->color),
             'all_day' => $row['all_day'],
@@ -333,8 +335,8 @@ final class CalendarService
     }
 
     /**
-     * @param array{title: string, location: string, allDay: bool, when: string, source: string, class: string, all_day: bool, starts_at: string} $entry
-     * @return array{title: string, location: string, allDay: bool, when: string, source: string, class: string}
+     * @param array{title: string, location: string, allDay: bool, when: string, day: string, time: string, source: string, class: string, all_day: bool, starts_at: string} $entry
+     * @return array{title: string, location: string, allDay: bool, when: string, day: string, time: string, source: string, class: string}
      */
     private function present(array $entry): array
     {
@@ -343,6 +345,8 @@ final class CalendarService
             'location' => $entry['location'],
             'allDay' => $entry['allDay'],
             'when' => $entry['when'],
+            'day' => $entry['day'],
+            'time' => $entry['time'],
             'source' => $entry['source'],
             'class' => $entry['class'],
         ];

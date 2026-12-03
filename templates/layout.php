@@ -43,6 +43,7 @@ $areas = [
 ];
 $settings = [
     ['key' => 'quellen', 'label' => 'Kalenderquellen', 'href' => '/einstellungen/quellen', 'icon' => 'link'],
+    ['key' => 'kontexte', 'label' => 'Kontexte', 'href' => '/einstellungen/kontexte', 'icon' => 'folder'],
     ['key' => 'planung', 'label' => 'Planung', 'href' => '/einstellungen/planung', 'icon' => 'sliders-horizontal'],
     ['key' => 'push', 'label' => 'Benachrichtigungen', 'href' => '/einstellungen/benachrichtigungen', 'icon' => 'bell'],
     ['key' => 'sicherheit', 'label' => 'Sicherheit', 'href' => '/einstellungen/sicherheit', 'icon' => 'key-round'],

@@ -7,6 +7,7 @@ namespace App\Auth;
 use App\Core\Contracts\AuthenticatorInterface;
 use App\Core\Crypto;
 use App\Core\Csrf;
+use App\Core\Db;
 use App\Core\Logger;
 use App\Core\Request;
 use App\Core\Session;
@@ -41,6 +42,7 @@ final class AuthService implements AuthenticatorInterface
         ?\Closure $clock = null,
         private readonly ?RecoveryCodeService $recovery = null,
         private readonly ?Logger $logger = null,
+        private readonly ?Db $db = null,
     ) {
         $this->clock = $clock ?? static fn (): int => time();
     }
@@ -209,13 +211,17 @@ final class AuthService implements AuthenticatorInterface
     public function applyReset(string $passwordHash, string $totpEncrypted, array $codes): void
     {
         $user = $this->users->findSole();
-        if ($user === null) {
+        if ($user === null || $this->db === null) {
             throw new \RuntimeException('Kein Konto.');
         }
-        $this->users->updatePasswordHash($user->id, $passwordHash);
-        $this->users->updateTotp($user->id, $totpEncrypted);
-        $this->replaceRecoveryCodes($codes);
-        $this->devices->revokeAll($user->id);
+        $this->db->transaction(function () use ($user, $passwordHash, $totpEncrypted, $codes): void {
+            $this->users->updatePasswordHash($user->id, $passwordHash);
+            $this->users->updateTotp($user->id, $totpEncrypted);
+            if ($codes !== []) {
+                $this->replaceRecoveryCodes($codes);
+            }
+            $this->devices->revokeAll($user->id);
+        });
         $this->session->discardOthers();
         $this->completeLogin($user);
         $this->logger?->log('info', 'auth.reset_completed');

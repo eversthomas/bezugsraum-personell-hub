@@ -458,7 +458,9 @@ function renderAgenda(container) {
         const list = el('ul', 'agenda__list');
         for (const event of dayItems) {
             const row = eventButton(event, 'ev--agenda');
-            const when = event.allDay ? 'ganztägig' : `${formatTime(event.startMs)}–${formatTime(event.endMs)}`;
+            const startLabel = formatTime(event.startMs);
+            const endLabel = formatTime(event.endMs);
+            const when = event.allDay ? 'ganztägig' : (startLabel === endLabel ? startLabel : `${startLabel}–${endLabel}`);
             row.append(el('span', 'ev__time tnum', when));
             row.append(el('span', 'ev__title', event.planned ? `${event.title} (vorgemerkt)` : event.title));
             const source = sourceById(event.source);
@@ -583,7 +585,7 @@ function renderDetail(moveFocus) {
         ? event.endKey > addDays(event.startKey, 1)
             ? `${formatLongDay(event.startKey)} bis ${formatLongDay(addDays(event.endKey, -1))}`
             : formatLongDay(event.startKey)
-        : `${formatLongDay(dayKeyOf(event.startMs))}, ${formatTime(event.startMs)}–${formatTime(event.endMs)} Uhr`;
+        : `${formatLongDay(dayKeyOf(event.startMs))}, ${formatTime(event.startMs) === formatTime(event.endMs) ? formatTime(event.startMs) : `${formatTime(event.startMs)}–${formatTime(event.endMs)}`} Uhr`;
     const title = el('h2', undefined, event.title);
     title.id = 'detail-title';
     const close = el('button', 'btn btn--ghost detail__close', 'Schließen');

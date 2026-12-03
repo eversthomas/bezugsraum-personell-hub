@@ -474,7 +474,13 @@ html[data-context="closed"] .context {
     grid-template-columns: 4.5rem 10px minmax(0, 1fr);
     gap: var(--space-2);
     align-items: center;
+    min-width: 0;
     min-height: 44px;
+}
+
+.context__item > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .context__item.is-now {

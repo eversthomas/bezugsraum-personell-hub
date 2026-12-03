@@ -158,6 +158,35 @@ final class ResetFlowTest extends DbTestCase
         self::assertSame(10, (int) $this->db->fetchValue('SELECT COUNT(*) FROM recovery_codes WHERE used_at IS NULL'));
     }
 
+    public function testAFailedResetKeepsPasswordAndFiles(): void
+    {
+        $marker = $this->marker();
+        $hash = (string) $this->db->fetchValue('SELECT password_hash FROM users');
+        $secret = (string) $this->db->fetchValue('SELECT totp_secret_encrypted FROM users');
+        $this->kernel->handle($this->request('GET', '/login'));
+        $code = trim((string) file_get_contents($this->dir . '/' . AccessReset::CODE_FILE));
+        $this->post('/login/zuruecksetzen', ['reset_code' => $code]);
+        $form = $this->kernel->handle($this->request('GET', '/login/zuruecksetzen'));
+        self::assertSame(1, preg_match('/<code class="secret">([^<]+)<\/code>/', $form->body, $match));
+        $this->db->exec('RENAME TABLE recovery_codes TO recovery_codes_away');
+        try {
+            $done = $this->post('/login/zuruecksetzen/abschliessen', [
+                'password' => 'neues-passwort-lang',
+                'confirm' => 'neues-passwort-lang',
+                'code' => (new TotpVerifier())->codeAt(html_entity_decode($match[1]), time()),
+                'codes_saved' => '1',
+            ]);
+            self::assertSame(409, $done->status);
+            self::assertStringContainsString('Es wurde nichts geändert', $done->body);
+            self::assertFileExists($marker);
+            self::assertFileExists($this->dir . '/' . AccessReset::CODE_FILE);
+            self::assertSame($hash, $this->db->fetchValue('SELECT password_hash FROM users'));
+            self::assertSame($secret, $this->db->fetchValue('SELECT totp_secret_encrypted FROM users'));
+        } finally {
+            $this->db->exec('RENAME TABLE recovery_codes_away TO recovery_codes');
+        }
+    }
+
     public function testOtherSessionFilesAreRemoved(): void
     {
         $dir = $this->dir . '/sessions';

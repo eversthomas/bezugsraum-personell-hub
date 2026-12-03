@@ -16,22 +16,36 @@ if (root && dataNode) {
         return node;
     };
 
-    const events = (items, empty) => {
+    const eventRow = (event) => {
+        const row = el('li', `home-row ${event.class}`);
+        const text = el('span', 'home-row__text');
+        text.append(el('span', 'home-row__title clamp-2', `${event.time} · ${event.title}`));
+        const meta = event.location ? `${event.source} · ${event.location}` : event.source;
+        text.append(el('span', 'home-row__meta muted', meta));
+        row.append(text);
+        return row;
+    };
+
+    const events = (items, empty, grouped) => {
         if (items.length === 0) {
             return el('p', 'muted', empty);
         }
-        const list = el('ul', 'home-list');
+        const wrap = el('div', 'home-days');
+        let list = null;
+        let lastDay = '';
         for (const event of items) {
-            const row = el('li', `home-row ${event.class}`);
-            row.append(el('span', 'home-row__when tnum', event.when));
-            const text = el('span', 'home-row__text');
-            text.append(el('span', 'home-row__title', event.title));
-            const meta = event.location ? `${event.source} · ${event.location}` : event.source;
-            text.append(el('span', 'home-row__meta muted', meta));
-            row.append(text);
-            list.append(row);
+            const day = grouped ? (event.day || '') : '';
+            if (list === null || (day !== '' && day !== lastDay)) {
+                if (day !== '') {
+                    wrap.append(el('p', 'home-day', day));
+                    lastDay = day;
+                }
+                list = el('ul', 'home-list');
+                wrap.append(list);
+            }
+            list.append(eventRow(event));
         }
-        return list;
+        return wrap;
     };
 
     const inbox = (data) => {
@@ -44,7 +58,7 @@ if (root && dataNode) {
         for (const item of data.inbox) {
             const row = el('li', 'home-row');
             const text = el('span', 'home-row__text');
-            text.append(el('span', 'home-row__title', item.title));
+            text.append(el('span', 'home-row__title clamp-2', item.title));
             text.append(el('span', 'home-row__meta muted tnum', item.when));
             row.append(text);
             list.append(row);
@@ -72,7 +86,7 @@ if (root && dataNode) {
                     check.disabled = false;
                 }
             });
-            const link = el('a', 'task__title', task.title);
+            const link = el('a', 'task__title clamp-2', task.title);
             link.href = `/aufgaben/${task.id}`;
             row.append(check, link);
             list.append(row);
@@ -82,10 +96,10 @@ if (root && dataNode) {
 
     const paint = (data) => {
         root.querySelector('[data-home-today]').replaceChildren(
-            events(data.today, 'Heute keine Termine.'),
+            events(data.today, 'Heute keine Termine.', false),
         );
         root.querySelector('[data-home-next]').replaceChildren(
-            events(data.upcoming, 'Keine weiteren Termine in den nächsten 7 Tagen.'),
+            events(data.upcoming, 'Keine weiteren Termine in den nächsten 7 Tagen.', true),
         );
         root.querySelector('[data-home-inbox]').replaceChildren(inbox(data));
         root.querySelector('[data-home-tasks]').replaceChildren(tasks(data.tasks));
