@@ -25,6 +25,7 @@ final class SecurityController
         private readonly Session $session,
         private readonly CronCredentialStore $cronCredentials,
         private readonly string $appUrl,
+        private readonly CaptureShortcut $shortcut,
         private readonly ?CronHeartbeat $heartbeat = null,
     ) {
     }
@@ -58,7 +59,16 @@ final class SecurityController
             'cron' => $this->cronReveal($reveal),
             'heartbeat' => $this->heartbeatView(),
             'canDetach' => function_exists('fastcgi_finish_request'),
+            'shortcutEnabled' => $this->shortcut->enabled(),
         ]));
+    }
+
+    /** @param array<string, string> $params */
+    public function saveShortcut(Request $request, array $params = []): Response
+    {
+        $this->shortcut->save($request->input('capture_shortcut') === '1');
+
+        return $this->back('ok', 'Tastatur gespeichert.');
     }
 
     /** @param array<string, string> $params */

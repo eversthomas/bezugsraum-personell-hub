@@ -88,8 +88,9 @@ if (shell) {
         } else {
             document.documentElement.removeAttribute(name);
         }
+        const keys = { 'data-nav': 'ph-nav', 'data-rail': 'ph-rail', 'data-context': 'ph-context' };
         try {
-            window.localStorage.setItem(name === 'data-nav' ? 'ph-nav' : 'ph-rail', closed ? 'closed' : 'open');
+            window.localStorage.setItem(keys[name] || name, closed ? 'closed' : 'open');
         } catch {
             /* Speicher gesperrt */
         }
@@ -105,6 +106,28 @@ if (shell) {
             apply(name, document.documentElement.getAttribute(name) !== 'closed');
         });
     });
+
+    const contextWide = window.matchMedia('(min-width: 1280px)');
+    const applyContextDefault = () => {
+        let stored = null;
+        try {
+            stored = window.localStorage.getItem('ph-context');
+        } catch {
+            stored = null;
+        }
+        if (stored === 'open' || stored === 'closed') {
+            return;
+        }
+        if (contextWide.matches) {
+            document.documentElement.removeAttribute('data-context');
+        } else {
+            document.documentElement.setAttribute('data-context', 'closed');
+        }
+        shell.querySelectorAll('[data-toggle="data-context"]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-context') === 'closed'));
+        });
+    };
+    contextWide.addEventListener('change', applyContextDefault);
 
     if (window.location.hash === '#erfassen') {
         document.querySelector('[data-capture-text]')?.focus();

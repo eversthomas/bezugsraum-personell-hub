@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Items;
 
-use App\Core\ContextRepository;
 use App\Core\Container;
+use App\Core\ContextRepository;
 use App\Core\Contracts\ModuleInterface;
+use App\Core\CronJob;
 use App\Core\Csrf;
 use App\Core\Db;
 use App\Core\Router;
@@ -61,6 +62,7 @@ final class Module implements ModuleInterface
         $router->get('/inbox', fn ($r, $p) => $c()->inbox($r, $p));
         $router->post('/inbox/{id}/einsortieren', fn ($r, $p) => $c()->sort($r, $p));
         $router->post('/inbox/{id}/loeschen', fn ($r, $p) => $c()->delete($r, $p));
+        $router->post('/inbox/{id}/wiederherstellen', fn ($r, $p) => $c()->restore($r, $p));
         $router->post('/api/v1/items', fn ($r, $p) => $c()->captureApi($r, $p));
         $router->get('/api/v1/suche', fn ($r, $p) => $c()->search($r, $p));
 
@@ -87,7 +89,16 @@ final class Module implements ModuleInterface
 
     public function cronJobs(): array
     {
-        return [];
+        return [
+            new CronJob('items.purge', 60, static function (Container $c): void {
+                $items = $c->get(ItemService::class);
+                $media = $c->get(MediaService::class);
+                foreach ($items->expiredIds() as $id) {
+                    $media->purgeFilesForItem($id);
+                    $items->purge($id);
+                }
+            }),
+        ];
     }
 
     public function navItems(): array

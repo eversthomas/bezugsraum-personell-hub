@@ -22,6 +22,10 @@
         if (window.localStorage.getItem('ph-rail') === 'closed') {
             document.documentElement.setAttribute('data-rail', 'closed');
         }
+        var context = window.localStorage.getItem('ph-context');
+        if (context === 'closed' || (context !== 'open' && window.innerWidth < 1280)) {
+            document.documentElement.setAttribute('data-context', 'closed');
+        }
     } catch (e) {
         /* Speicher gesperrt */
     }

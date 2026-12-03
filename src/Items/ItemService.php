@@ -134,9 +134,35 @@ final class ItemService
         $this->items->sort($id, $type, $context, $dueDate, $this->time());
     }
 
+    public const PURGE_AFTER_SECONDS = 86400;
+
+    /** Blendet den Eintrag aus. Fotos und Zeile bleiben, bis purge() sie entfernt. */
     public function delete(int $id): void
     {
         $this->require($id);
+        if (!$this->items->markDeleted($id, $this->time())) {
+            throw new \InvalidArgumentException('Eintrag nicht gefunden.');
+        }
+    }
+
+    public function restore(int $id): void
+    {
+        $this->require($id);
+        if (!$this->items->restore($id, $this->time())) {
+            throw new \InvalidArgumentException('Eintrag nicht gefunden.');
+        }
+    }
+
+    /** @return list<int> Einträge, deren Löschung mindestens 24 Stunden zurückliegt */
+    public function expiredIds(): array
+    {
+        $before = gmdate('Y-m-d H:i:s', ($this->clock)() - self::PURGE_AFTER_SECONDS);
+
+        return $this->items->idsArchivedBefore($before);
+    }
+
+    public function purge(int $id): void
+    {
         $this->items->delete($id);
     }
 

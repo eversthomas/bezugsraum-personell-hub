@@ -5,6 +5,7 @@ import './clock.js';
 import './capture.js';
 import './composer.js';
 import './inbox.js';
+import './context.js';
 import { initThemeSwitch } from './theme-switch.js';
 
 initThemeSwitch();

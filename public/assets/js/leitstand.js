@@ -53,9 +53,16 @@ function initialView() {
     return stored;
 }
 
+function requestedDay() {
+    const tag = new URLSearchParams(window.location.search).get('tag');
+    return /^\d{4}-\d{2}-\d{2}$/.test(tag || '') ? tag : null;
+}
+
+const requested = requestedDay();
+
 const state = {
-    view: initialView(),
-    anchor: dayKeyOf(Date.now()),
+    view: requested ? 'day' : initialView(),
+    anchor: requested || dayKeyOf(Date.now()),
     hidden: new Set(store.get('hidden-sources', [])),
     sources: [],
     events: [],

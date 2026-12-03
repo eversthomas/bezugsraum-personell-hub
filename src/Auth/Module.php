@@ -6,15 +6,16 @@ namespace App\Auth;
 
 use App\Core\Config;
 use App\Core\Container;
-use App\Core\CronCredentialStore;
-use App\Core\CronHeartbeat;
 use App\Core\Contracts\AuthenticatorInterface;
 use App\Core\Contracts\ModuleInterface;
+use App\Core\CronCredentialStore;
+use App\Core\CronHeartbeat;
 use App\Core\Crypto;
 use App\Core\Csrf;
 use App\Core\Db;
 use App\Core\Router;
 use App\Core\Session;
+use App\Core\SettingsRepository;
 use App\Core\View;
 
 final class Module implements ModuleInterface
@@ -35,6 +36,12 @@ final class Module implements ModuleInterface
             $c->get(Csrf::class),
         ));
         $container->set(AuthenticatorInterface::class, fn (Container $c): AuthenticatorInterface => $c->get(AuthService::class));
+        $container->set(SettingsRepository::class, fn (Container $c): SettingsRepository => new SettingsRepository($c->get(Db::class)));
+        $container->set(CaptureShortcut::class, fn (Container $c): CaptureShortcut => new CaptureShortcut($c->get(SettingsRepository::class)));
+        $container->get(View::class)->share(
+            'captureShortcut',
+            static fn (): bool => $container->get(CaptureShortcut::class)->enabled(),
+        );
         $container->set(SecurityController::class, fn (Container $c): SecurityController => new SecurityController(
             $c->get(AuthService::class),
             $c->get(View::class),
@@ -42,6 +49,7 @@ final class Module implements ModuleInterface
             $c->get(Session::class),
             $c->get(CronCredentialStore::class),
             $c->get(Config::class)->string('app.url'),
+            $c->get(CaptureShortcut::class),
             $c->get(CronHeartbeat::class),
         ));
         $container->set(AuthController::class, fn (Container $c): AuthController => new AuthController(
@@ -63,6 +71,7 @@ final class Module implements ModuleInterface
         $security = static fn (): SecurityController => $container->get(SecurityController::class);
         $router->get('/einstellungen/sicherheit', fn ($r, $p) => $security()->index($r, $p));
         $router->post('/einstellungen/sicherheit/passwort', fn ($r, $p) => $security()->changePassword($r, $p));
+        $router->post('/einstellungen/sicherheit/tastatur', fn ($r, $p) => $security()->saveShortcut($r, $p));
         $router->post('/einstellungen/sicherheit/cron', fn ($r, $p) => $security()->regenerateCron($r, $p));
         // 'alle' muss vor {id} stehen, sonst würde es als Kennung gelesen
         $router->post('/einstellungen/sicherheit/geraete/alle/entfernen', fn ($r, $p) => $security()->revokeAll($r, $p));

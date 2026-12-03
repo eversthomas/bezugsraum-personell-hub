@@ -154,19 +154,29 @@ final class ItemControllerTest extends DbTestCase
         self::assertSame('inbox', $this->db->fetchValue('SELECT type FROM items WHERE id = ?', [$id]));
 
         $this->post("/inbox/$id/loeschen");
-        self::assertSame(0, (int) $this->db->fetchValue('SELECT COUNT(*) FROM items'));
+        self::assertNotNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
+        self::assertStringContainsString('Die Inbox ist leer', $this->get('/inbox')->body);
 
-        $this->post('/api/v1/items', ['text' => 'Weg']);
-        $gone = (int) $this->db->fetchValue('SELECT id FROM items');
+        $restored = $this->kernel->handle(new Request(
+            'POST',
+            "/inbox/$id/wiederherstellen",
+            post: ['_csrf' => $this->kernel->container()->get(Csrf::class)->token()],
+            headers: ['accept' => 'application/json'],
+            server: ['HTTPS' => 'on'],
+        ));
+        self::assertSame(200, $restored->status);
+        self::assertNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
+
         $json = $this->kernel->handle(new Request(
             'POST',
-            "/inbox/$gone/loeschen",
+            "/inbox/$id/loeschen",
             post: ['_csrf' => $this->kernel->container()->get(Csrf::class)->token()],
             headers: ['accept' => 'application/json'],
             server: ['HTTPS' => 'on'],
         ));
         self::assertSame(200, $json->status);
         self::assertSame(['ok' => true], json_decode($json->body, true));
+        self::assertNotNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
         $this->post('/inbox/999/loeschen');
         self::assertStringContainsString('nicht gefunden', $this->get('/inbox')->body);
     }

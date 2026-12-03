@@ -199,7 +199,7 @@ final class CronEndpointTest extends TestCase
             CronRunner::collect($this->kernel->modules()),
         );
 
-        self::assertSame(['calendar.refresh', 'notify.reminders'], $names);
+        self::assertSame(['calendar.refresh', 'items.purge', 'notify.reminders'], $names);
     }
 
     public function testGeneratedCredentialsMatchTheHashes(): void

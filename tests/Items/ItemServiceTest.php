@@ -115,6 +115,15 @@ final class ItemServiceTest extends DbTestCase
         $id = $this->service->capture('Weg damit')['item']->id;
         $this->service->delete($id);
         self::assertSame([], $this->service->inbox());
+        self::assertNotNull($this->db->fetchValue('SELECT archived_at FROM items WHERE id = ?', [$id]));
+        self::assertSame([], $this->service->expiredIds());
+
+        $this->service->restore($id);
+        self::assertSame('Weg damit', $this->service->inbox()[0]->title);
+
+        $this->service->delete($id);
+        $this->db->execute('UPDATE items SET archived_at = ? WHERE id = ?', ['2026-11-03 08:00:00', $id]);
+        self::assertSame([$id], $this->service->expiredIds());
 
         $this->expectException(\InvalidArgumentException::class);
         $this->service->delete($id);

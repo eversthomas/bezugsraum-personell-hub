@@ -45,7 +45,8 @@ if (form && openers.length > 0) {
     document.addEventListener('keydown', (event) => {
         const typing = event.target instanceof HTMLElement
             && (event.target.closest('input, textarea, select, [contenteditable="true"]') !== null);
-        if (event.key === 'f' && !event.metaKey && !event.ctrlKey && !event.altKey && !typing && !isOpen()) {
+        const shortcut = document.documentElement.dataset.captureKey === 'on';
+        if (shortcut && event.key === 'f' && !event.metaKey && !event.ctrlKey && !event.altKey && !typing && !isOpen()) {
             event.preventDefault();
             open(document.activeElement);
         } else if (event.key === 'Escape' && isOpen()) {

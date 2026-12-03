@@ -4,9 +4,12 @@
 /** @var string|null $csrf */
 /** @var string|null $bodyClass */
 ?>
-<?php $assets = \App\Core\Assets::shared(); ?>
+<?php
+$assets = \App\Core\Assets::shared();
+$shortcutOn = !isset($captureShortcut) || $captureShortcut();
+?>
 <!doctype html>
-<html lang="de" data-assets="<?= e($assets->version()) ?>"<?= !empty($showPages) ? ' data-pages="open"' : '' ?>>
+<html lang="de" data-assets="<?= e($assets->version()) ?>"<?= !empty($showPages) ? ' data-pages="open"' : '' ?><?= $shortcutOn ? ' data-capture-key="on"' : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -133,6 +136,7 @@ $crumbs = is_array($path ?? null) && $path !== [] ? $path : [$title];
             </form>
         </div>
     </aside>
+    <aside class="pages" data-pages-panel aria-label="Seiten"></aside>
     <div class="shell__main" data-shell-main>
         <header class="bar">
             <button type="button" class="iconbtn bar__toggle--rail" data-toggle="data-rail" aria-pressed="false" aria-label="Icon-Leiste ein- oder ausklappen"><?= $icon('menu') ?></button>
@@ -145,7 +149,8 @@ $crumbs = is_array($path ?? null) && $path !== [] ? $path : [$title];
                 <input id="q" data-search-input type="search" placeholder="Suchen" autocomplete="off">
                 <div class="searchpop" data-search-pop hidden></div>
             </form>
-            <button type="button" class="btn" data-capture-open aria-keyshortcuts="f" title="Festhalten (f)">Festhalten</button>
+            <button type="button" class="btn" data-capture-open<?= $shortcutOn ? ' aria-keyshortcuts="f" title="Festhalten (f)"' : '' ?>>Festhalten</button>
+            <button type="button" class="iconbtn" data-toggle="data-context" aria-pressed="false" aria-label="Kontextspalte ein- oder ausklappen"><?= $icon('panel-right') ?></button>
             <div class="segment" role="group" aria-label="Darstellung">
                 <button type="button" data-theme-set="auto" aria-pressed="false">Auto</button>
                 <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Hell"><?= $icon('sun') ?></button>
@@ -154,7 +159,16 @@ $crumbs = is_array($path ?? null) && $path !== [] ? $path : [$title];
         </header>
 <?= $content ?>
     </div>
-    <aside class="pages" data-pages-panel aria-label="Seiten"></aside>
+    <aside class="context" data-context-panel aria-label="Heute">
+        <button type="button" class="iconbtn" data-toggle="data-context" aria-pressed="false" aria-label="Kontextspalte zuklappen"><?= $icon('panel-right') ?></button>
+        <div class="context__clock" data-clockbar>
+            <time class="context__time tnum" data-now datetime="">–:–</time>
+            <span data-now-date></span>
+            <span class="tnum" data-now-week>KW –</span>
+        </div>
+        <div data-context-month></div>
+        <ul class="context__day" data-context-today></ul>
+    </aside>
     <div class="scrim composer-scrim" data-composer-scrim hidden></div>
     <form class="card composer" method="post" action="/erfassen" data-capture data-capture-stay hidden role="dialog" aria-modal="true" aria-labelledby="composer-label">
         <p class="visually-hidden" id="composer-label">Festhalten</p>

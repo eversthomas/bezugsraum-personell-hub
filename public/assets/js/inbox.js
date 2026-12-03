@@ -1,8 +1,6 @@
-// Löschen ohne Nachfrage: der Eintrag verschwindet, Rückgängig holt ihn zurück,
-// erst danach geht er wirklich weg.
+// Löschen markiert den Eintrag sofort. Rückgängig hebt die Markierung auf.
+// Endgültig entfernt ihn später der Cron, Fotos eingeschlossen.
 import { showToast } from './toast.js';
-
-const pending = new Map();
 
 document.querySelectorAll('[data-more]').forEach((button) => {
     const panel = document.getElementById(button.getAttribute('aria-controls') || '');
@@ -16,62 +14,42 @@ document.querySelectorAll('[data-more]').forEach((button) => {
     });
 });
 
-async function commit(form) {
-    const timer = pending.get(form);
-    if (timer) {
-        window.clearTimeout(timer);
-    }
-    pending.delete(form);
-    try {
-        const response = await fetch(form.action, {
-            method: 'POST',
-            body: new FormData(form),
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' },
-        });
-        if (!response.ok) {
-            throw new Error('status');
-        }
-    } catch {
-        const article = form.closest('article');
-        if (article) {
-            article.hidden = false;
-        }
-        showToast('Löschen hat nicht geklappt.');
+async function post(url, body) {
+    const response = await fetch(url, {
+        method: 'POST',
+        body,
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) {
+        throw new Error('status');
     }
 }
 
 document.querySelectorAll('form[data-undo]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const article = form.closest('article');
-        if (!article || pending.has(form)) {
+        if (!article) {
+            return;
+        }
+        try {
+            await post(form.action, new FormData(form));
+        } catch {
+            showToast('Löschen hat nicht geklappt.');
             return;
         }
         article.hidden = true;
-        const timer = window.setTimeout(() => commit(form), 6000);
-        pending.set(form, timer);
+        const restoreUrl = form.action.replace(/\/loeschen$/, '/wiederherstellen');
         showToast('Gelöscht', {
             label: 'Rückgängig',
             run: () => {
-                window.clearTimeout(timer);
-                pending.delete(form);
                 article.hidden = false;
+                post(restoreUrl, new FormData(form)).catch(() => {
+                    article.hidden = true;
+                    showToast('Rückgängig hat nicht geklappt.');
+                });
             },
         });
     });
-});
-
-window.addEventListener('pagehide', () => {
-    pending.forEach((timer, form) => {
-        window.clearTimeout(timer);
-        fetch(form.action, {
-            method: 'POST',
-            body: new FormData(form),
-            credentials: 'same-origin',
-            keepalive: true,
-            headers: { Accept: 'application/json' },
-        });
-    });
-    pending.clear();
 });

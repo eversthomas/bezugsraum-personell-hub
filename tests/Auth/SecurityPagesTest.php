@@ -240,6 +240,22 @@ final class SecurityPagesTest extends DbTestCase
         self::assertNotNull($this->session->get('uid'));
     }
 
+    public function testCaptureShortcutIsOnByDefaultAndCanBeTurnedOff(): void
+    {
+        $page = $this->get('/einstellungen/sicherheit');
+        self::assertStringContainsString('name="capture_shortcut"', $page->body);
+        self::assertStringContainsString('checked', $page->body);
+        self::assertStringContainsString('data-capture-key="on"', $page->body);
+
+        self::assertSame(303, $this->post('/einstellungen/sicherheit/tastatur', [])->status);
+        $off = $this->get('/einstellungen/sicherheit');
+        self::assertStringNotContainsString('data-capture-key="on"', $off->body);
+        self::assertDoesNotMatchRegularExpression('/name="capture_shortcut"[^>]*checked/', $off->body);
+
+        $this->post('/einstellungen/sicherheit/tastatur', ['capture_shortcut' => '1']);
+        self::assertStringContainsString('data-capture-key="on"', $this->get('/einstellungen/sicherheit')->body);
+    }
+
     private function failures(): int
     {
         return (int) $this->db->fetchValue('SELECT COUNT(*) FROM login_attempts WHERE success = 0');

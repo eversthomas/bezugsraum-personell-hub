@@ -6,12 +6,23 @@
 /** @var array{url: string, user: string, password: string}|null $cron */
 /** @var array{at: string, trigger: string}|null $heartbeat */
 /** @var bool $canDetach */
+/** @var bool $shortcutEnabled */
 ?>
 <main class="page page--narrow">
     <h1>Sicherheit</h1>
     <?php if ($flash !== null) : ?>
     <div class="notice notice--<?= e($flash['type'] === 'ok' ? 'ok' : 'error') ?>" role="status"><?= e($flash['message']) ?></div>
     <?php endif; ?>
+
+    <h2>Tastatur</h2>
+    <form method="post" action="/einstellungen/sicherheit/tastatur" class="card">
+        <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+        <label class="check">
+            <input type="checkbox" name="capture_shortcut" value="1"<?= $shortcutEnabled ? ' checked' : '' ?>>
+            Taste f öffnet Festhalten
+        </label>
+        <div class="actions"><button class="btn" type="submit">Speichern</button></div>
+    </form>
 
     <h2>Passwort ändern</h2>
     <form method="post" action="/einstellungen/sicherheit/passwort" class="card">

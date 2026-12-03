@@ -208,6 +208,37 @@ final class ItemRepository
         return $this->db->execute('DELETE FROM items WHERE id = ?', [$id]) === 1;
     }
 
+    /** Markiert einen Eintrag als gelöscht. Dateien bleiben, bis der Cron aufräumt. */
+    public function markDeleted(int $id, string $now): bool
+    {
+        return $this->db->execute(
+            'UPDATE items SET archived_at = ?, updated_at = ? WHERE id = ? AND archived_at IS NULL',
+            [$now, $now, $id],
+        ) === 1;
+    }
+
+    public function restore(int $id, string $now): bool
+    {
+        return $this->db->execute(
+            'UPDATE items SET archived_at = NULL, updated_at = ? WHERE id = ? AND archived_at IS NOT NULL',
+            [$now, $id],
+        ) === 1;
+    }
+
+    /** @return list<int> */
+    public function idsArchivedBefore(string $before): array
+    {
+        $ids = [];
+        foreach ($this->db->fetchAll(
+            'SELECT id FROM items WHERE archived_at IS NOT NULL AND archived_at < ? ORDER BY id',
+            [$before],
+        ) as $row) {
+            $ids[] = (int) $row['id'];
+        }
+
+        return $ids;
+    }
+
     /** @param array<string, mixed> $row */
     private function hydrate(array $row): Item
     {

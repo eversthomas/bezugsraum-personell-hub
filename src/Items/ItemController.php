@@ -135,7 +135,6 @@ final class ItemController
     public function delete(Request $request, array $params): Response
     {
         try {
-            $this->media->purgeFilesForItem((int) $params['id']);
             $this->service->delete((int) $params['id']);
         } catch (\InvalidArgumentException $e) {
             if ($request->wantsJson()) {
@@ -150,6 +149,26 @@ final class ItemController
         }
 
         return $this->back('/inbox', 'ok', 'Eintrag gelöscht.');
+    }
+
+    /** @param array<string, string> $params */
+    public function restore(Request $request, array $params): Response
+    {
+        try {
+            $this->service->restore((int) $params['id']);
+        } catch (\InvalidArgumentException $e) {
+            if ($request->wantsJson()) {
+                return Response::json(['error' => $e->getMessage()], 422);
+            }
+
+            return $this->back('/inbox', 'error', $e->getMessage());
+        }
+
+        if ($request->wantsJson()) {
+            return Response::json(['ok' => true]);
+        }
+
+        return $this->back('/inbox', 'ok', 'Eintrag wiederhergestellt.');
     }
 
     /**

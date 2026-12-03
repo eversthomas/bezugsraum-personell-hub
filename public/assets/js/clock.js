@@ -1,22 +1,22 @@
-// Kopfzeile: Datum, Uhrzeit und ISO-Kalenderwoche in Europe/Berlin, minütlich.
+// Datum, Uhrzeit und ISO-Kalenderwoche in Europe/Berlin, minütlich.
+// Die Kopfzeile zeigt die kompakte Zeile nur, wenn die Kontextspalte zu ist.
 import { dayKeyOf, formatLongDay, formatTime, isoWeek, pad } from './time.js';
 
-const bar = document.querySelector('[data-clockbar]');
+const bars = [...document.querySelectorAll('[data-clockbar]')];
 
-if (bar) {
-    const time = bar.querySelector('[data-now]');
-    const date = bar.querySelector('[data-now-date]');
-    const week = bar.querySelector('[data-now-week]');
-
-    const line = bar.matches('[data-now-line]') ? bar : bar.querySelector('[data-now-line]');
+if (bars.length > 0) {
     const weekday = new Intl.DateTimeFormat('de-DE', { timeZone: 'UTC', weekday: 'short' });
     const month = new Intl.DateTimeFormat('de-DE', { timeZone: 'UTC', month: 'short' });
 
-    const render = () => {
+    const renderBar = (bar) => {
         const now = Date.now();
         const key = dayKeyOf(now);
         const label = formatTime(now);
         const weekNo = pad(isoWeek(key).week);
+        const time = bar.querySelector('[data-now]');
+        const date = bar.querySelector('[data-now-date]');
+        const week = bar.querySelector('[data-now-week]');
+        const line = bar.matches('[data-now-line]') ? bar : bar.querySelector('[data-now-line]');
         if (time) {
             time.textContent = label;
             time.dateTime = `${key}T${label}`;
@@ -37,6 +37,7 @@ if (bar) {
         }
     };
 
+    const render = () => bars.forEach(renderBar);
     render();
     const untilNextMinute = 60000 - (Date.now() % 60000);
     setTimeout(() => {
